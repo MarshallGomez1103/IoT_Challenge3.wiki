@@ -47,11 +47,11 @@ Perfiles técnicos, matriz RACI y metodología de trabajo del equipo WMS a trav�
 >
 > ▸ Implementa el módulo de IA para predicción hídrica y detección de anomalías.
 
-> **Andrés Felipe Villas Díaz**
+> **Andrés Felipe Suárez Banoy**
 >
-> Foto - Andrés Felipe Villas Díaz: pendiente de incorporar
+> Foto - Andrés Felipe Suárez Banoy: pendiente de incorporar
 >
-> Andrés Felipe Villas Díaz
+> Andrés Felipe Suárez Banoy
 >
 > **Ingeniero de Red Local · Operaciones y Technical Writer**
 >
@@ -71,11 +71,11 @@ Perfiles técnicos, matriz RACI y metodología de trabajo del equipo WMS a trav�
 
 | Fase / Componente del proyecto | Líder Principal | Soporte Técnico |
 | - | - | - |
-| **1. Arquitectura y Nube (Ubidots / MQTT)** | David Sastre | Andrés Villas |
+| **1. Arquitectura y Nube (Ubidots / MQTT)** | David Sastre | Andrés Suárez |
 | **2. Hardware y Firmware de Borde (ESP32)** | Elioth Gomez | David Sastre |
-| **3. Gateway y Base de Datos (Raspberry Pi / SQLite)** | Andrés Villas | Elioth Gomez |
-| **4. Pruebas Físicas y Calibración** | Elioth Gomez | Andrés Villas |
-| **5. Documentación y Gestión (Wiki)** | Andrés Villas | David Sastre |
+| **3. Gateway y Base de Datos (Raspberry Pi / SQLite)** | Andrés Suárez | Elioth Gomez |
+| **4. Pruebas Físicas y Calibración** | Elioth Gomez | Andrés Suárez |
+| **5. Documentación y Gestión (Wiki)** | Andrés Suárez | David Sastre |
 
 ***
 

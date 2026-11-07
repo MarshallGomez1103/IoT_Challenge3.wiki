@@ -22,7 +22,7 @@ Plataforma de monitoreo hidrometeorológico de bajo costo para la Sabana Centro 
 
 ## Autoría de la documentación
 
-Autor: [Andrés Felipe Villas Díaz](https://github.com/andresfelipevillas10). Coautor: [Elioth Thomas Gomez Morales](https://github.com/MarshallGomez1103).
+Autor: [Andrés Felipe Suárez Banoy](https://github.com/andresfelipevillas10). Coautor: [Elioth Thomas Gomez Morales](https://github.com/MarshallGomez1103).
 
 ## ⬡ ¿Qué es WMS?
 
@@ -169,7 +169,7 @@ Video de validación pendiente de incorporación.
 > | - | - |
 > | **Fecha de entrega (wiki + ZIP en Teams)** | `9 de noviembre de 2026` |
 > | **Fecha de sustentación** | `10 de noviembre de 2026 · 1:00 pm / 1:30 pm (presencial)` |
-> | **Equipo de desarrollo** | `Andrés Villas, Jasub Sastre, Thomas Gomez` |
+> | **Equipo de desarrollo** | `Andrés Suárez, Jasub Sastre, Thomas Gomez` |
 > | **Docente** | `@juanmalk` |
 > | **Programa** | Universidad de La Sabana · Periodo 2026-2 |
 > | **Wiki en GitHub** | [IoT Challenge 3](https://github.com/MarshallGomez1103/IoT_Challenge3/wiki) |
