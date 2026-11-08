@@ -12,8 +12,6 @@
 | <img src="https://github.com/MarshallGomez1103.png?size=100" width="80" style="border-radius:50%"> | **Elioth Thomas Gomez Morales** | Ing. de Hardware · Firmware Embebido e IA | • Desarrolla el firmware ESP32 (ISRs y planificador `millis()`).<br>• Integra la sensórica física (`HC-SR04`, `DHT11`, `BMP180`, `LDR`).<br>• Implementa el módulo de IA para detección de anomalías. |
 | <img src="https://github.com/andresfelipevillas10.png?size=100" width="80" style="border-radius:50%"> | **Andrés Felipe Suárez Banoy** | Ing. de Red Local · Operaciones y Gateway | • Configura Raspberry Pi, broker Mosquitto y base de datos SQLite.<br>• Asegura la operación del Gateway y la estrategia *Offline-First*.<br>• Redacta, estructura y mantiene la documentación de la Wiki. |
 
-*(Nota: Si las fotos no cargan correctamente, verifica que el nombre de usuario de GitHub en la URL de la imagen corresponda exactamente al perfil real).*
-
 ---
 
 ## Matriz de Responsabilidades (RACI)
