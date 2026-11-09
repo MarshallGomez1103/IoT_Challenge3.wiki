@@ -8,7 +8,7 @@
 
 El diseño del hardware de borde consolida los cuatro sensores base y actuadores en un único microcontrolador ESP32, garantizando la compatibilidad eléctrica (3.3V) y el consumo energético bajo carga de Wi-Fi. Debido a las limitaciones de visualización nativa de GitHub Wiki, el diseño estructural y de encapsulado se ha alojado en un visor interactivo externo:
 
-> **[🌍 Abrir Visualización 3D del Encapsulado WMS (Visor Externo)](Insertar_URL_del_)**
+> **[🌍 Abrir Visualización 3D del Encapsulado WMS (Visor Externo)](https://fancy-faloodeh-f69a43.netlify.app)**
 ![Esquemático del Nodo WMS en Tinkercad](https://github.com/user-attachments/assets/12915972-e6d1-4f79-a5fe-5172684f130d)
 ![Fotografía del Montaje Real](./ruta/a/tu/imagen_montaje_real.jpg)
 *(Reemplaza la ruta por el enlace a la foto del montaje físico)*
