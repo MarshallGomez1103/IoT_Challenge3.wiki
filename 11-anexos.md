@@ -1,90 +1,145 @@
-# 11 ◈ Anexos y Referencias
+# 11 · Anexos y Referencias
 
-> [!IMPORTANT]
-> La arquitectura y las características descritas son propuestas pendientes de comprobación mediante implementación y evidencia reproducible.
-
-
-Repositorio y código fuente, datasheets, bibliografía técnica, glosario y licencia del proyecto Water Monitoring System (WMS).
-
-![Módulo Wiki 11/11](https://img.shields.io/badge/Módulo%20Wiki-11%2F11-0ea5e9?style=for-the-badge)
-
+![Módulo 11/11](https://img.shields.io/badge/Módulo%20Wiki-11%2F11-0ea5e9?style=for-the-badge)
 ![Dominio: Anexos & Referencias](https://img.shields.io/badge/Dominio-Anexos%20%26%20Referencias-6366f1?style=for-the-badge)
 
+**Propósito:** centralizar el código fuente, los esquemáticos, los datasheets, la bibliografía IEEE, el glosario y la licencia que respaldan el proyecto.
 
-# Anexos y Referencias
+> **📍 Ubicación en la guía:** Enunciado §5 *Referencias* y §6 *Anexos: código documentado, esquemáticos y material complementario*.
 
-**Material de soporte, fuentes técnicas y recursos del proyecto.** Esta sección centraliza el código, las hojas de datos, la bibliografía y el glosario que respaldan el desarrollo del WMS.
+> **⚠️ Estado actual:** el repositorio solo contiene `README.md`; el código, los esquemáticos y el cuaderno aún deben publicarse. Esta página es la **plantilla de anexos** para completarlos.
 
-***
+---
 
-## ◈ Repositorio y Código Fuente
+## 1. Repositorio y código fuente
 
-> **Repositorio del Proyecto: pendiente de incorporar**
->
-> Código fuente completo del firmware ESP32, scripts del gateway y configuración.
+| Recurso | Estado | Enlace |
+| :--- | :---: | :--- |
+| **Repositorio del proyecto** | 🟡 | <https://github.com/MarshallGomez1103/IoT_Challenge3> |
+| **Firmware ESP32** | ⬜ | *pendiente de subir* |
+| **Gateway (Raspberry Pi)** | ⬜ | *pendiente de subir* |
+| **Módulo de IA** | ⬜ | *pendiente de subir* |
+| **Dashboard Ubidots** | ⬜ | *pendiente de enlace público* |
 
-> **Firmware ESP32: pendiente de incorporar**
->
-> Sketch del nodo de borde: adquisición por ISR, fusión 80/20 y cliente MQTT.
+### 1.1 Estructura de carpetas propuesta
 
-> **Gateway (Raspberry Pi): pendiente de incorporar**
->
-> Scripts de suscripción MQTT, persistencia SQLite y bridge hacia Ubidots.
+```text
+IoT_Challenge3/
+├── firmware/
+│   └── esp32_wms/
+│       └── esp32_wms.ino
+├── gateway/
+│   ├── bridge_mqtt.py
+│   ├── ia_analyst.py
+│   ├── requirements.txt
+│   └── systemd/
+│       └── wms-bridge.service
+├── docs/
+│   ├── esquematico.pdf
+│   ├── pinout.png
+│   └── cuaderno_acp.ipynb
+├── data/
+│   └── muestra_telemetria.csv
+└── README.md
+```
 
-> **Dashboard Ubidots: pendiente de incorporar**
->
-> Tablero global de telemetría y control remoto de alarmas.
+> **📝 TODO — Código**
+> Subir cada archivo con comentarios de cabecera (autor, fecha, propósito) y enlazarlo en la tabla. El código debe compilar/ejecutarse tal como se publica.
 
-***
+---
 
-## ⬡ Datasheets y Referencias Técnicas
+## 2. Esquemáticos y material de hardware
+
+| Material | Formato | Ubicación |
+| :--- | :--- | :--- |
+| Esquemático eléctrico | PDF / PNG | *pendiente* |
+| Archivo fuente (KiCad/Fritzing) | `.kicad_sch` / `.fzz` | *pendiente* |
+| Pinout del nodo | PNG | *pendiente* |
+| Modelo 3D / encapsulado | Enlace | [Visor externo](https://fancy-faloodeh-f69a43.netlify.app) |
+| Fotografías del montaje | JPG/PNG | *pendiente* |
+
+---
+
+## 3. Cuaderno de análisis (ACP)
+
+El estudio de componentes principales sobre el Embalse del Neusa y NASA POWER (31 días, agosto 2024) sustenta el contraste entre la regla 80/20 y el análisis regional.
+
+| Recurso | Estado | Enlace |
+| :--- | :---: | :--- |
+| Cuaderno `.ipynb` | ⬜ | *pendiente* |
+| Dataset de entrada | ⬜ | *pendiente* |
+| Gráficas exportadas | ⬜ | *pendiente* |
+
+> **📝 TODO — Cuaderno**
+> Publicar el notebook con celdas ejecutadas y una nota de reproducibilidad (versión de Python y librerías).
+
+---
+
+## 4. Datasheets y documentación técnica
 
 | Componente | Documento | Enlace |
-| - | - | - |
-| **ESP32** | Datasheet del microcontrolador | Pendiente de incorporar |
-| **HC-SR04** | Sensor ultrasónico de distancia | Pendiente de incorporar |
-| **DHT11 / DHT22** | Sensor de temperatura y humedad | Pendiente de incorporar |
-| **BMP180** | Sensor barométrico de presión (I2C) | Pendiente de incorporar |
-| **Mosquitto** | Documentación del broker MQTT | Pendiente de incorporar |
-| **Ubidots** | Documentación de la plataforma IoT | Pendiente de incorporar |
+| :--- | :--- | :--- |
+| **ESP32** | Datasheet del microcontrolador | *pendiente* |
+| **HC-SR04** | Sensor ultrasónico de distancia | *pendiente* |
+| **DHT11** | Sensor de temperatura y humedad | *pendiente* |
+| **BMP180** | Sensor barométrico de presión (I²C) | *pendiente* |
+| **LCD 16×2 I²C** | Módulo con expansor PCF8574 | *pendiente* |
+| **Mosquitto** | Documentación del broker MQTT | <https://mosquitto.org/documentation/> |
+| **Ubidots** | Documentación de la plataforma IoT | <https://help.ubidots.com/> |
+| **Gemini API** | Documentación de Google AI | <https://ai.google.dev/gemini-api/docs> |
 
-***
+---
 
-## ▸ Bibliografía y Fuentes
+## 5. Bibliografía (formato IEEE)
 
-> [!NOTE]
->
-> Las citas completas en formato IEEE están pendientes de incorporación.
+[1] Ministerio de Ambiente y Desarrollo Sostenible, “Gobierno confirma inicio del fenómeno de El Niño y alerta sobre su alcance,” Minambiente, Bogotá, Colombia, jun. 2026. [En línea]. Disponible: <https://www.minambiente.gov.co/gobierno-confirma-inicio-del-fenomeno-de-el-nino-y-alerta-sobre-su-alcance/>
 
-* **CAR (Corporación Autónoma Regional):** reporte de municipios en riesgo hídrico. Pendiente de incorporar
-* **IDEAM:** pronósticos climáticos y Fenómeno de El Niño 2026. Pendiente de incorporar
-* **Documentación técnica de FreeRTOS / ESP-IDF:** referencia pendiente.
-* **Especificación del protocolo MQTT (OASIS):** referencia pendiente.
-***
+[2] Caracol Radio, “Fenómeno del Niño: los municipios en Cundinamarca con mayor riesgo de desabastecimiento de agua,” Caracol Radio Bogotá, Sección Nacional, jun. 16, 2026. [En línea]. Disponible: <https://caracol.com.co/2026/06/16/fenomeno-del-nino-los-municipios-en-cundinamarca-con-mayor-riesgo-de-desabastecimiento-de-agua/>
 
-## ⚡ Glosario Técnico
+[3] Infobae, “Fenómeno de El Niño en Colombia: estos son los 16 escenarios de riesgo que podría vivir Bogotá,” Infobae Colombia, Sección Medio Ambiente, jul. 08, 2026. [En línea]. Disponible: <https://www.infobae.com/colombia/2026/07/08/fenomeno-de-el-nino-en-colombia-estos-son-los-16-escenarios-de-riesgo-que-podria-vivir-bogota/>
+
+[4] Gobernación de Cundinamarca, “Plan de Contingencia para el Fenómeno de El Niño,” Unidad Administrativa Especial para la Gestión del Riesgo de Desastres (UAEGRD), Bogotá, Colombia, Inf. Técnico, 2026. [En línea]. Disponible: <https://www.cundinamarca.gov.co/wcm/connect/107cf680-7a33-47d6-8f65-0d534e1de1e2/PLAN+DE+CONTINGENCIA+FEN%C3%93MENO+EL+NI%C3%91O.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-107cf680-7a33-47d6-8f65-0d534e1de1e2-pV1Ji5v>
+
+> **📝 TODO — Referencias adicionales**
+> Añadir en formato IEEE: datasheet del ESP32, especificación MQTT 3.1.1 (OASIS), NASA POWER y cualquier fuente usada en el ACP. Numerar en orden de aparición.
+
+---
+
+## 6. Glosario técnico
 
 | Término | Definición |
-| - | - |
-| **Edge Computing** | Procesamiento de datos en el nodo de borde, cerca de la fuente, en lugar de en la nube. |
+| :--- | :--- |
+| **Edge Computing** | Procesamiento en el nodo de borde, cerca de la fuente, en lugar de la nube. |
 | **ISR** | Rutina de servicio de interrupción; ejecuta código ante un evento de hardware sin bloquear el flujo principal. |
-| **Broker MQTT** | Servidor intermediario que enruta mensajes entre publicadores y suscriptores (Mosquitto). |
+| **Broker MQTT** | Servidor que enruta mensajes entre publicadores y suscriptores (Mosquitto). |
 | **QoS** | Calidad de servicio: nivel de garantía de entrega de un mensaje MQTT. |
-| **WLAN Hotspot** | Red local inalámbrica que sirve el tablero in situ del ESP32. |
+| **WLAN** | Red local inalámbrica que sirve el tablero *in situ* del ESP32. |
 | **Persistencia SQLite** | Almacenamiento local de la telemetría en el gateway para tolerancia a fallos. |
 | **ACK (Acknowledge)** | Confirmación de recepción; aquí, orden de silenciado remoto de la alarma. |
-| **Offline First** | Filosofía de diseño que garantiza operación continua aun sin conectividad a Internet. |
-| **Índice de Riesgo (Fusión)** | Métrica ponderada 80/20 que combina nivel físico y variables ambientales. |
+| **Offline-First** | Filosofía de diseño que garantiza operación continua aun sin Internet. |
+| **Índice de riesgo (fusión)** | Métrica ponderada 80/20 que combina nivel físico y variables ambientales. |
+| **ETP** | Evaporación potencial; estimación de la pérdida hídrica por demanda atmosférica. |
+| **Store-and-forward** | Retener datos localmente y reenviarlos cuando se restablece la conexión. |
 
-***
+---
 
-## ◈ Licencia
+## 7. Licencia y uso académico
 
-> [!NOTE]
->
-> Proyecto académico desarrollado para el **Challenge #3 - Internet de las Cosas**, Facultad de Ingeniería, **Universidad de La Sabana (2026-2)**. Licencia: Pendiente de incorporar
+> Proyecto académico desarrollado para el **Challenge #3 — Internet de las Cosas**, Facultad de Ingeniería, **Universidad de La Sabana (2026-2)**.
 
-***
+> **📝 TODO — Licencia**
+> Definir una licencia (por ejemplo, MIT para el código y CC BY-NC 4.0 para la documentación) y añadir el archivo `LICENSE` al repositorio.
 
-[← 10. Declaración de IA](10-declaracion-ia)
-[00. Inicio →](Home)
+---
+
+## ✅ Checklist de cierre
+
+- [ ] Código del firmware, gateway e IA publicado y enlazado.
+- [ ] Esquemático y archivo fuente adjuntos.
+- [ ] Cuaderno ACP reproducible.
+- [ ] Datasheets enlazados.
+- [ ] Bibliografía IEEE completa y numerada.
+- [ ] Licencia definida.
+
+---
+**Navegación:** [← 10 · Declaración de IA](10-declaracion-ia) · [Inicio](Home)
