@@ -81,7 +81,7 @@ sequenceDiagram
     autonumber
     participant S as Sensores + ISR
     participant E as ESP32 (borde)
-    participant M as Mosquitto (RPi 4)
+    participant M as Mosquitto (RPi 5)
     participant B as Bridge Python + SQLite
     participant U as Ubidots Cloud
 
@@ -201,7 +201,7 @@ void loop() {
 
 ---
 
-## 4. Gateway local (Raspberry Pi 4)
+## 4. Gateway local (Raspberry Pi 5)
 
 La Raspberry Pi ejecuta el broker **Mosquitto** (TCP `1883` en LAN) y un servicio demonizado en **Python (`paho-mqtt` + `sqlite3`)** con estrategia *Offline-First* (*store-and-forward*).
 

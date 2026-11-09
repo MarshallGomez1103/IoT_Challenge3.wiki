@@ -33,7 +33,7 @@ El hardware de borde consolida cuatro sensores y tres actuadores en un único ES
 | Componente | Variable medida | Descripción técnica | Rango operativo / nivel lógico |
 | :--- | :--- | :--- | :--- |
 | **ESP32 NodeMCU** | — | Microcontrolador de borde con Wi-Fi | 3.3 V lógico · dual-core |
-| **Raspberry Pi 4** | — | Gateway IoT local (broker MQTT + SQLite) | 5.1 V / 3 A (fuente dedicada) |
+| **Raspberry Pi 5** | — | Gateway IoT local (broker MQTT + SQLite) | 5.1 V / 3 A (fuente dedicada) |
 | **HC-SR04** | Nivel de agua | Sensor ultrasónico (pulsos de 40 kHz) | 2–400 cm · lógica 5 V |
 | **DHT11** | Clima local | Temperatura y humedad relativa | 0–50 °C · 20–90 % HR · 3.3 V |
 | **BMP180** | Presión atmosférica | Barómetro por bus I²C (dirección `0x77`) | 300–1100 hPa · 3.3 V |
@@ -115,7 +115,7 @@ El **BMP180 (`0x77`)** y el **LCD 16×2 (`0x27`)** comparten GPIO 21 y 22. Al op
 | Elemento | Alimentación | Justificación |
 | :--- | :--- | :--- |
 | **Nodo ESP32** | 5 V / 2 A | Margen para picos Wi-Fi y periféricos |
-| **Raspberry Pi 4** | 5.1 V / 3 A | Fuente oficial; sostiene broker y SQLite |
+| **Raspberry Pi 5** | 5.1 V / 3 A | Fuente oficial; sostiene broker y SQLite |
 
 ---
 

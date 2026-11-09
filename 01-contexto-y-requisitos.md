@@ -53,7 +53,7 @@ Un descenso del nivel puede deberse a consumo programado o a una anomalía hidro
 **Objetivos específicos.**
 
 1. Diseñar e implementar un nodo de borde (ESP32) con adquisición de nivel, variables meteorológicas y radiación, y alarmas autónomas *in situ*.
-2. Configurar un gateway local (Raspberry Pi 4) con broker Mosquitto y persistencia SQLite bajo estrategia *Offline-First*.
+2. Configurar un gateway local (Raspberry Pi 5) con broker Mosquitto y persistencia SQLite bajo estrategia *Offline-First*.
 3. Desarrollar un tablero local embebido y un tablero global en Ubidots con control bidireccional de alarmas.
 4. Integrar un módulo de inteligencia artificial sobre los históricos del gateway para predicción, detección de anomalías y recomendación.
 5. Documentar el diseño, la implementación y la validación en la wiki, el video y la declaración de uso de IA.

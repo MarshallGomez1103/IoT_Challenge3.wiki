@@ -5,8 +5,6 @@
 
 **Propósito:** presentar la solución completa —arquitectura de cuatro capas, diagramas de bloques de hardware y software, criterios de diseño, estándares de ingeniería y modelo de negocio— antes de entrar al detalle de cada módulo.
 
-> **📍 Ubicación en la guía:** Enunciado §2 *Solución propuesta → arquitectura, diagramas de bloques, desarrollo teórico modular, estándares y modelo de negocio*.
-
 ---
 
 ## 1. Visión general y principios de diseño
@@ -30,8 +28,10 @@ WMS reparte la carga entre cuatro capas cooperativas, desde la adquisición sens
 
 ![Diagrama de Arquitectura WMS](https://github.com/user-attachments/assets/2c81f822-8a69-4e78-967a-256a412ee3fb)
 
+*Imagen generada con asistencia de inteligencia artificial (Gemini AI).*
+
 1. **Percepción y borde (ESP32):** adquisición sensorial (`HC-SR04`, `DHT11`, `BMP180`, `LDR`), interfaz local (LCD, buzzer, LED), lógica de fusión y servidor web sobre **WLAN local**.
-2. **Gateway local (Raspberry Pi 4):** recepción vía **MQTT** con broker **Mosquitto** y persistencia relacional en **SQLite** (*Offline-First*).
+2. **Gateway local (Raspberry Pi 5):** recepción vía **MQTT** con broker **Mosquitto** y persistencia relacional en **SQLite** (*Offline-First*).
 3. **Telemetría global (nube):** transmisión MQTT/TLS a **Ubidots**, dashboards remotos y control bidireccional mediante `wms/sabana/nodo1/alarmas/ack`.
 4. **Inteligencia artificial:** análisis de tendencias, pronóstico y recomendación orquestando **Google Gemini** desde el gateway.
 
@@ -61,7 +61,7 @@ flowchart LR
         ESP --> AL
     end
 
-    subgraph GW["02 · Gateway (Raspberry Pi 4)"]
+    subgraph GW["02 · Gateway (Raspberry Pi 5)"]
         MQ["Mosquitto\n:1883"]
         BR["Bridge Python\npaho-mqtt"]
         DB[("SQLite\nwms_telemetry.db")]
@@ -124,9 +124,6 @@ flowchart TB
     C1 -- "ACK" --> B1
 ```
 
-> **📝 TODO — Diagramas**
-> Exportar ambos diagramas a imagen (PNG/SVG) y subirlos como adjuntos para que se rendericen también en la vista imprimible. Mantener el bloque Mermaid como fuente editable.
-
 ---
 
 ## 5. División de carga computacional y *edge computing*
@@ -138,7 +135,7 @@ El ESP32 opera bajo un principio estricto de **no bloqueo** y delega la carga pe
 - **Dashboard WLAN local:** `server.handleClient()` atiende a los clientes HTTP en paralelo.
 - **Publicación MQTT:** un payload JSON se envía con `mqttClient.loop()` a la Raspberry Pi.
 
-> **Nota técnica:** el almacenamiento a largo plazo (SQLite) y el ruteo TLS hacia Internet (Ubidots / Gemini API) ocurren **exclusivamente en la Raspberry Pi**, liberando al ESP32 de tareas bloqueantes de I/O y red.
+El almacenamiento a largo plazo (SQLite) y el ruteo TLS hacia Internet (Ubidots / Gemini API) ocurren exclusivamente en la Raspberry Pi, liberando al ESP32 de tareas bloqueantes de I/O y red.
 
 ---
 
@@ -156,19 +153,76 @@ $$
 - $R_{\text{ambiente}}$ normaliza radiación, temperatura, humedad y presión.
 - **Umbral de disparo:** 70 % · **Histéresis de rearme:** 65 % · **Alarma crítica:** > 85 %.
 
-### 6.2 Estudio ACP regional (justificación teórica)
+### 6.2 Derivación de los pesos del bloque ambiental (NASA POWER + FAO-56 Penman-Monteith)
 
-Se ejecutó un **Análisis de Componentes Principales (ACP)** sobre 31 días (agosto 2024) cruzando el volumen del **Embalse del Neusa (CAR)** con variables climáticas de **NASA POWER** (ver [11 · Anexos](11-anexos)).
+Los pesos internos del bloque ambiental no son arbitrarios. Se derivaron de un análisis de sensibilidad local sobre **26 años de datos diarios de NASA POWER** para **Chía, Cundinamarca** (agosto, 2000–2025), usando la evapotranspiración de referencia **FAO-56 Penman-Monteith**.
 
-- **Estudio descriptivo (ACP regional):** la componente principal `PC1` explica el **45.27 %** de la variación total. Su descomposición L1 arroja **17.34 %** de distancia simulada frente a **82.66 %** del bloque ambiente ($A$):
+**Fuente de datos.** Serie diaria histórica de NASA POWER para las coordenadas de Chía (`Lat 4.86, Lon -74.06`, elevación reportada `2 476 m s. n. m.`) durante el mes de agosto entre 2000 y 2025 ($n = 806$ días).
+
+**Modelo físico base.** Con esos 806 días se calculó la evapotranspiración de referencia $ET_0$ diaria en mm/día con la ecuación estándar FAO-56 Penman-Monteith.
+
+**Cálculo de variación típica local ($IQR$).** Para no usar umbrales arbitrarios de otra ciudad, se calculó el rango intercuartílico ($IQR = Q_{75} - Q_{25}$) de cada variable en Chía durante agosto.
+
+**Análisis de sensibilidad perturbada ($\Delta ET_0$).** Se perturbó una variable a la vez en $\pm IQR$ sobre los 806 días, manteniendo las demás fijas, y se midió cuánto cambiaba en promedio la $ET_0$:
 
 $$
-A = +0.111\,z_{\text{rad}} - 0.301\,z_{\text{temp}} - 0.293\,z_{\text{hum}} + 0.294\,z_{\text{pres}}
+\text{Sensibilidad}_i = \text{Promedio}\left(\frac{\left|ET_0(x_i + IQR_i) - ET_0(x_i - IQR_i)\right|}{2}\right)
 $$
 
-- **Regla operativa del firmware:** aunque estadísticamente la varianza climática domina a escala regional mensual, una alarma local temprana no puede depender solo del clima. Por eso el ESP32 invierte los pesos y prioriza el estado físico inmediato (80/20).
+**Normalización a suma 1.0 (100 %).** Al dividir cada sensibilidad entre la suma total de sensibilidades ($0.41098 + 0.08131 + 0.05644 + 0.00116 = 0.54989$ mm/día), nacen los pesos del firmware:
 
-> **Justificación de la discrepancia:** el ACP describe tendencia hídrica regional; la regla operativa responde a extracciones bruscas del tanque local. Ambas se documentan porque cumplen funciones distintas.
+| Variable en el `.ino` | Variable física (NASA POWER) | Cuartiles en Chía ($Q_{25}$ – $Q_{75}$) | Variación local ($IQR$) | Impacto medio en $ET_0$ (mm/día) | Peso final |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `factorLuz` (`LDR`) | Radiación solar | ADC 3500 a 600 (proxy) | $3.52\ \text{MJ/m}^2\text{/d}$ | $0.41098$ | **$0.7474$ (74.74 %)** |
+| `factorTemperatura` (`DHT11`) | Temperatura del aire | $12.38$ – $13.43\ ^\circ\text{C}$ | $1.05\ ^\circ\text{C}$ | $0.08131$ | **$0.1479$ (14.79 %)** |
+| `factorAireSeco` (`DHT11`) | Humedad relativa (invertida) | $83.89$ – $87.34\ \%$ | $3.45$ pts % | $0.05644$ | **$0.1026$ (10.26 %)** |
+| `factorPresionBaja` (`BMP180`) | Presión barométrica | $758.8$ – $759.8\ \text{hPa}$ | $1.0\ \text{hPa}$ ($0.10\ \text{kPa}$) | $0.00116$ | **$0.0021$ (0.21 %)** |
+
+**Normalización por factor (escala adimensional $[0, 1]$).** En `calcularIndiceEvaporacionRelativo()` cada sensor se lleva a $[0, 1]$ con `constrain(..., 0.0f, 1.0f)` usando los cuartiles de Chía:
+
+- **Luz relativa (`factorLuz`, 74.74 %):** el `LDR` promedia 20 muestras ADC con filtro exponencial (`FACTOR_SUAVIZADO_LUZ = 0.15`). Como a mayor luz el ADC baja, se interpola entre `ADC_LUZ_OSCURO = 3500` (0 %) y `ADC_LUZ_CLARA = 600` (100 %):
+
+$$
+\text{factorLuz} = \text{constrain}\left(\frac{\text{adc} - 3500}{600 - 3500},\ 0,\ 1\right)
+$$
+
+El `LDR` no es un piranómetro en W/m²; es un *proxy* de exposición luminosa relativa al que se le asigna el peso de sensibilidad radiativa de Chía.
+
+- **Temperatura (`factorTemperatura`, 14.79 %):** se normaliza entre el percentil 25 y el 75 de Chía:
+
+$$
+\text{factorTemperatura} = \text{constrain}\left(\frac{T - 12.38}{13.43 - 12.38},\ 0,\ 1\right)
+$$
+
+- **Aire seco (`factorAireSeco`, 10.26 %):** la humedad alta frena la evaporación y el aire seco la acelera, por lo que la fórmula invierte el sentido restando desde $Q_{75}$ (87.34 %) hacia $Q_{25}$ (83.89 %):
+
+$$
+\text{factorAireSeco} = \text{constrain}\left(\frac{87.34 - HR}{87.34 - 83.89},\ 0,\ 1\right)
+$$
+
+- **Presión baja (`factorPresionBaja`, 0.21 %):** se incluye porque el enunciado exige el barómetro `BMP180` y porque interviene en la constante psicrométrica ($\gamma$) de Penman-Monteith, pero con peso casi nulo para no distorsionar la alerta:
+
+$$
+\text{factorPresionBaja} = \text{constrain}\left(\frac{759.8 - P}{759.8 - 758.8},\ 0,\ 1\right)
+$$
+
+**Índice ambiental final (escala 0–100 %):**
+
+$$
+\text{Indice\_Ambiental} = 100 \times (0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{seco}} + 0.0021 \cdot F_{\text{pres}})
+$$
+
+### 6.3 Prioridad de nivel y dos cortes de firmware
+
+El proyecto evolucionó entre dos arquitecturas de decisión que conviene distinguir:
+
+| Característica | Corte 1 (firmware `.ino` adjunto) | Corte 2/3 (diseño de fusión 80/20) |
+| :--- | :--- | :--- |
+| **Evaluación del nivel (`HC-SR04`)** | Prioridad booleana: si `Dist ≥ 15.0 cm` (histéresis `0.5 cm`, rearme en `14.5 cm`) → `ESTADO_ROJO` | Continuo 0–100 %: $R_{\text{nivel}} = 100 \cdot (Dist - 5.0)/(15.0 - 5.0)$; pondera el 80 % |
+| **Evaluación del ambiente** | Si el nivel no es crítico y `indiceEvaporacion ≥ 70 %` → `ESTADO_AMARILLO` (amarillo/naranja, sin buzzer) | Pondera el 20 % restante: $\text{Riesgo} = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot \text{Indice\_Ambiental}$; alarma en ≥ 70 %, histéresis en 65 % |
+| **Justificación del 80/20** | No aplica (jerarquía directa: nivel crítico mata a alerta ambiental) | Criterio de diseño ingenieril: la cantidad real de agua pesa 4:1 frente a la demanda evaporativa del aire |
+
+La regla operativa del firmware combina el bloque ambiental con el nivel del tanque en la proporción 80/20: 80 % nivel y 20 % ambiente. El detalle de la implementación se desarrolla en [05 · Software y Red](05-software-y-red).
 
 ---
 
@@ -190,16 +244,18 @@ El ACK silencia **solo el buzzer**; el LED rojo permanece encendido hasta que el
 
 ## 8. Estándares de ingeniería aplicados
 
-| Estándar / buena práctica | Aplicación en WMS |
-| :--- | :--- |
-| **IEEE 29148** (ingeniería de requisitos) | RF/RNF con identificador y criterio verificable (ver 01). |
-| **IEEE 1016** (descripción de diseño) | Estructura de esta wiki: arquitectura, módulos, interfaces y datos. |
-| **MQTT 3.1.1 (OASIS)** | Contrato de telemetría y control entre las cuatro capas. |
-| **JSON (RFC 8259)** | Payload de telemetría y salida estructurada de la IA. |
-| **HTTP/1.1 + Basic Auth (RFC 7617)** | Tablero local embebido con acceso restringido. |
-| **SQL (SQLite)** | Persistencia relacional y cola *store-and-forward*. |
-| **SemVer + Git** | Versionado del firmware y trazabilidad de cambios. |
-| **Principio de mínima exposición** | Credenciales fuera del código; tokens restringidos por rol. |
+| Estándar / buena práctica | Qué gobierna en WMS | Evidencia |
+| :--- | :--- | :--- |
+| **IEEE 29148** (ingeniería de requisitos) | Formalización de RF/RNF con identificador y criterio verificable, trazabilidad requisito → prueba → evidencia. | [01 · Contexto y Requisitos](01-contexto-y-requisitos) |
+| **IEEE 1016** (descripción de diseño de software) | Estructura de esta wiki: arquitectura, módulos, interfaces y datos. | Toda la wiki |
+| **MQTT 3.1.1 (OASIS)** | Contrato de telemetría y control entre las cuatro capas; tópicos jerárquicos `wms/<zona>/<nodo>/#`. | [05 · Software y Red](05-software-y-red) |
+| **JSON (RFC 8259)** | Payload de telemetría y salida estructurada del módulo de IA. | [05](05-software-y-red) · [06](06-modulo-ia) |
+| **HTTP/1.1 + Basic Auth (RFC 7617)** | Tablero local embebido con acceso restringido. | [05 · Software y Red](05-software-y-red) |
+| **SQL (SQLite)** | Persistencia relacional y cola *store-and-forward*. | [05 · Software y Red](05-software-y-red) |
+| **SemVer + Git** | Versionado del firmware y trazabilidad de cambios. | Repositorio del proyecto |
+| **Principio de mínima exposición** | Credenciales fuera del código; tokens restringidos por rol (RBAC). | [05 · Software y Red](05-software-y-red) |
+| **FAO-56 Penman-Monteith** | Cálculo de $ET_0$ para derivar los pesos ambientales. | Sección 6.2 de esta página |
+| **NASA POWER** | Serie climática 2000–2025 para Chía, base del análisis de sensibilidad. | Sección 6.2 de esta página |
 
 ---
 
@@ -217,10 +273,9 @@ WMS se concibe bajo un modelo **Business-to-Government (B2G)**, dirigido a alcal
 
 **Propuesta de valor:** nodo de bajo costo + gateway local + tablero institucional + IA, sin dependencia de conectividad permanente.
 
-**Sostenibilidad:** venta/arriendo del nodo, soporte y calibración, y panel de analítica para la autoridad. El modelo debe validarse con costos reales (ver TODO).
+**Sostenibilidad:** venta/arriendo del nodo, soporte y calibración, y panel de analítica para la autoridad. El modelo debe validarse con costos reales.
 
-> **📝 TODO — Modelo de negocio**
-> Añadir costo unitario del prototipo, precio objetivo, clientes piloto y modelo de ingresos (suscripción vs. venta).
+Para el detalle económico (costo unitario del prototipo, precio objetivo, clientes piloto y modelo de ingresos por suscripción vs. venta) se recomienda crear una página dedicada, por ejemplo `12-modelo-de-negocio.md`, manteniendo aquí el resumen B2G.
 
 ---
 
@@ -236,13 +291,4 @@ WMS se concibe bajo un modelo **Business-to-Government (B2G)**, dirigido a alcal
 
 ---
 
-## ✅ Checklist de cierre
-
-- [ ] Diagrama de arquitectura y ambos diagramas de bloques exportados como imagen.
-- [ ] Cada capa tiene responsable identificado (ver 02).
-- [ ] Los umbrales 70/85/65 % coinciden en 03, 05, 07 y 08.
-- [ ] El tópico ACK es idéntico en todas las páginas.
-- [ ] El modelo de negocio incluye cifras de costo.
-
----
 **Navegación:** [← 02 · Equipo y Roles](02-equipo-y-roles) · [Inicio](Home) · [04 · Hardware y Esquemáticos →](04-hardware)

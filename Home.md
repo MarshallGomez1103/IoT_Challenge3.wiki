@@ -2,7 +2,7 @@
 > **Sistema IoT de telemetría distribuida para la seguridad hídrica de Sabana Centro (Cundinamarca)**
 
 ![Borde: ESP32](https://img.shields.io/badge/Borde-ESP32-blue?style=for-the-badge&logo=espressif)
-![Gateway: Raspberry Pi 4](https://img.shields.io/badge/Gateway-Raspberry_Pi_4-C51A4A?style=for-the-badge&logo=raspberry-pi)
+![Gateway: Raspberry Pi 5](https://img.shields.io/badge/Gateway-Raspberry_Pi_4-C51A4A?style=for-the-badge&logo=raspberry-pi)
 ![Red: MQTT & WLAN](https://img.shields.io/badge/Red-MQTT_%26_WLAN-6366f1?style=for-the-badge)
 ![Nube: Ubidots](https://img.shields.io/badge/Cloud-Ubidots-eab308?style=for-the-badge)
 ![IA: Gemini API](https://img.shields.io/badge/IA-Gemini_API-ec4899?style=for-the-badge&logo=google)
@@ -19,7 +19,7 @@ La confirmación oficial del **Fenómeno de El Niño 2026** por el IDEAM [1](htt
 | Capa | Componente | Función principal |
 | :---: | :--- | :--- |
 | **01 · Borde** | ESP32 + 4 sensores + LCD/buzzer/LED | Adquisición por ISR, fusión multivariable, alarma autónoma y tablero web local. |
-| **02 · Gateway** | Raspberry Pi 4 + Mosquitto + SQLite | Concentración MQTT, persistencia *Offline-First* y puente hacia la nube. |
+| **02 · Gateway** | Raspberry Pi 5 + Mosquitto + SQLite | Concentración MQTT, persistencia *Offline-First* y puente hacia la nube. |
 | **03 · Nube** | Ubidots (MQTT/TLS) | Tablero global, históricos y silenciado remoto con ACK. |
 | **04 · IA** | Google Gemini API | Predicción, detección de anomalías y recomendación a autoridades. |
 
@@ -48,7 +48,7 @@ El detalle del contexto, la pregunta guía y los requisitos se desarrollan en **
 | Alerta *in situ* | LCD 16×2, LED RGB y buzzer con máquina de estados autónoma | [04](04-hardware) · [05](05-software-y-red) |
 | Tablero local embebido (WLAN) | Servidor HTTP en ESP32 con `HTTP Basic Auth` y `POST /actuator/ack` | [05 · Software y Red](05-software-y-red) |
 | Tablero global en la nube | Ubidots vía MQTT/TLS, históricos y ACK remoto | [05 · Software y Red](05-software-y-red) |
-| Gateway con base de datos local | Raspberry Pi 4 + Mosquitto + SQLite (`synced = 0/1`) | [05 · Software y Red](05-software-y-red) |
+| Gateway con base de datos local | Raspberry Pi 5 + Mosquitto + SQLite (`synced = 0/1`) | [05 · Software y Red](05-software-y-red) |
 | Módulo de Inteligencia Artificial | Gemini API con salida JSON estricta y *fallback* determinista | [06 · Módulo de IA](06-modulo-ia) |
 | Documentación, video y declaración de IA | Wiki de 11 módulos + video ≤ 5 min + auditoría ética | [08](08-resultados-y-analisis) · [10](10-declaracion-ia) |
 

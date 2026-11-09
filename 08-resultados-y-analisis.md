@@ -11,7 +11,7 @@
 
 ## 1. Resumen de resultados
 
-Las pruebas sobre el nodo de borde (`ESP32`) y el gateway (`Raspberry Pi 4`) confirman la estabilidad de la adquisición multisensorial, la respuesta autónoma de las alarmas y la continuidad operativa ante cortes de Internet.
+Las pruebas sobre el nodo de borde (`ESP32`) y el gateway (`Raspberry Pi 5`) confirman la estabilidad de la adquisición multisensorial, la respuesta autónoma de las alarmas y la continuidad operativa ante cortes de Internet.
 
 | Resultado | Valor observado | Página de detalle |
 | :--- | :--- | :--- |
@@ -92,7 +92,7 @@ Durante la desconexión deliberada de Internet se verificaron tres propiedades:
 
 | Segmento | Contenido demostrado |
 | :--- | :--- |
-| **00:00 – 00:50** | Arquitectura física de cuatro capas: nodo (`ESP32` + sensores), divisor 3.33 V y gateway (`Raspberry Pi 4`). |
+| **00:00 – 00:50** | Arquitectura física de cuatro capas: nodo (`ESP32` + sensores), divisor 3.33 V y gateway (`Raspberry Pi 5`). |
 | **00:50 – 02:10** | Operación normal (`Dist ≈ 5.4 cm`, riesgo 22 %, 754 hPa) y visualización simultánea en LCD y servidor local. |
 | **02:10 – 03:30** | Simulación de agotamiento (`Dist ≈ 13.9 cm`), disparo de **Alarma Tipo 1** y ejecución del **ACK**. |
 | **03:30 – 04:45** | Resiliencia *Offline-First*, sincronización con **Ubidots** e inferencia del **Módulo de IA**. |

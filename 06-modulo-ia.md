@@ -13,7 +13,7 @@
 
 ## 1. Objetivo de la integración
 
-El valor operativo del WMS no radica solo en el monitoreo instantáneo, sino en su capacidad de **anticipación**. Mientras el ESP32 protege el reservorio en tiempo real con la regla determinista 80/20, la capa de IA en la Raspberry Pi 4 analiza ventanas históricas multivariables (nivel, radiación relativa, temperatura, humedad y presión) para identificar patrones antes de que ocurra el desabastecimiento.
+El valor operativo del WMS no radica solo en el monitoreo instantáneo, sino en su capacidad de **anticipación**. Mientras el ESP32 protege el reservorio en tiempo real con la regla determinista 80/20, la capa de IA en la Raspberry Pi 5 analiza ventanas históricas multivariables (nivel, radiación relativa, temperatura, humedad y presión) para identificar patrones antes de que ocurra el desabastecimiento.
 
 | Función exigida por el enunciado | Implementación WMS | Salida |
 | :--- | :--- | :--- |
