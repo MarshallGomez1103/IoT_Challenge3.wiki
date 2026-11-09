@@ -1,4 +1,4 @@
-# 🌊 WMS · Water Monitoring System (V3.0)
+# WMS · Water Monitoring System (V3.0)
 > **Sistema IoT de telemetría distribuida para la seguridad hídrica de Sabana Centro (Cundinamarca)**
 
 ![Borde: ESP32](https://img.shields.io/badge/Borde-ESP32-blue?style=for-the-badge&logo=espressif)
@@ -12,22 +12,16 @@
 
 ## 1. Resumen general
 
-La confirmación oficial del **Fenómeno de El Niño 2026** por el IDEAM [1] tensionó el balance hídrico de la **Sabana Centro de Cundinamarca**. La CAR reporta **20 municipios en riesgo extremo** de desabastecimiento e incendios [2], y las autoridades distritales tipificaron **16 escenarios de riesgo crítico** agravados por la sobredemanda agroindustrial [3]. El Plan de Contingencia de Cundinamarca (UAEGRD) ordena, en consecuencia, monitoreo hidrometeorológico continuo [4].
+La confirmación oficial del **Fenómeno de El Niño 2026** por el IDEAM [1](https://www.minambiente.gov.co/gobierno-confirma-inicio-del-fenomeno-de-el-nino-y-alerta-sobre-su-alcance/) tensionó el balance hídrico de la **Sabana Centro de Cundinamarca**. La CAR reporta **20 municipios en riesgo extremo** de desabastecimiento e incendios [2](https://caracol.com.co/2026/06/16/fenomeno-del-nino-los-municipios-en-cundinamarca-con-mayor-riesgo-de-desabastecimiento-de-agua/), y las autoridades distritales tipificaron **16 escenarios de riesgo crítico** agravados por la sobredemanda agroindustrial [3](https://www.infobae.com/colombia/2026/07/08/fenomeno-del-nino-en-colombia-estos-son-los-16-escenarios-de-riesgo-que-podria-vivir-bogota/). El Plan de Contingencia de Cundinamarca (UAEGRD) ordena, en consecuencia, monitoreo hidrometeorológico continuo [4](https://www.cundinamarca.gov.co/wcm/connect/107cf680-7a33-47d6-8f65-0d534e1de1e2/PLAN+DE+CONTINGENCIA+FEN%C3%93MENO+EL+NI%C3%91O.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-107cf680-7a33-47d6-8f65-0d534e1de1e2-pV1Ji5v).
 
 **WMS** responde con un prototipo funcional de cuatro capas cooperativas que mide, fusiona y transmite variables en tiempo real para anticipar el estrés hídrico y emitir alertas **in situ**, **locales (WLAN)** y **globales (nube)**:
 
 | Capa | Componente | Función principal |
 | :---: | :--- | :--- |
-| **01 · Borde** | ESP32 + 4 sensores + LCD/buzzer/LED | Adquisición por ISR, fusión 80/20, alarma autónoma y tablero web local. |
+| **01 · Borde** | ESP32 + 4 sensores + LCD/buzzer/LED | Adquisición por ISR, fusión multivariable, alarma autónoma y tablero web local. |
 | **02 · Gateway** | Raspberry Pi 4 + Mosquitto + SQLite | Concentración MQTT, persistencia *Offline-First* y puente hacia la nube. |
 | **03 · Nube** | Ubidots (MQTT/TLS) | Tablero global, históricos y silenciado remoto con ACK. |
 | **04 · IA** | Google Gemini API | Predicción, detección de anomalías y recomendación a autoridades. |
-
-> **Alcance:** prototipo académico de laboratorio. No sustituye redes institucionales de monitoreo; las fronteras de escalamiento se documentan en [07 · Pruebas](07-pruebas-y-validacion) y [09 · Conclusiones](09-conclusiones).
-
-### 1.1 Abstract (English)
-
-> WMS (Water Monitoring System) is a low-cost IoT prototype for real-time water availability monitoring in Sabana Centro, Cundinamarca. An ESP32 edge node acquires water level (HC-SR04), air temperature and humidity (DHT11), atmospheric pressure (BMP180) and relative solar radiation (LDR), and fuses them into an 80/20 risk index with autonomous in-situ alarms. Telemetry is published over MQTT to a Raspberry Pi 4 gateway running Mosquitto and SQLite under an offline-first store-and-forward strategy, and then forwarded to Ubidots for a global dashboard and remote acknowledgement. A Google Gemini-based module analyzes 24-hour windows to detect anomalies and issue operational recommendations. The prototype demonstrates local resilience, bidirectional alarm control and a documented validation protocol, while outlining the roadmap toward IP67, solar-powered and multi-node deployment.
 
 ---
 
@@ -50,7 +44,7 @@ El detalle del contexto, la pregunta guía y los requisitos se desarrollan en **
 | Requerimiento del enunciado | Implementación WMS | Evidencia |
 | :--- | :--- | :--- |
 | Medición de nivel y/o caudal + variables meteorológicas | HC-SR04 (nivel), DHT11 (T/HR), BMP180 (presión), LDR (radiación proxy) y ETP calculada | [04 · Hardware](04-hardware) |
-| Fusión de señales y alertas válidas | Índice de riesgo 80 % nivel / 20 % ambiente, umbral 70 % e histéresis 65 % | [03 · Arquitectura](03-solucion-y-arquitectura) |
+| Fusión de señales y alertas válidas | Combinación ponderada de las señales de nivel y ambientales para decidir la alerta (la lógica se detalla en la arquitectura) | [03 · Arquitectura](03-solucion-y-arquitectura) |
 | Alerta *in situ* | LCD 16×2, LED RGB y buzzer con máquina de estados autónoma | [04](04-hardware) · [05](05-software-y-red) |
 | Tablero local embebido (WLAN) | Servidor HTTP en ESP32 con `HTTP Basic Auth` y `POST /actuator/ack` | [05 · Software y Red](05-software-y-red) |
 | Tablero global en la nube | Ubidots vía MQTT/TLS, históricos y ACK remoto | [05 · Software y Red](05-software-y-red) |
@@ -66,7 +60,7 @@ La wiki sigue el orden de los entregables del enunciado: **(1)** resumen y motiv
 
 | # | Módulo | Sección del enunciado | Qué encontrará |
 | :---: | :--- | :--- | :--- |
-| **00** | **[Inicio](Home)** | §1 Resumen, motivación y estructura | Esta página: contexto, alcance y mapa de la wiki. |
+| **00** | **[Inicio](Home)** | §1 Resumen, motivación y estructura | Esta página: contexto, motivación y mapa de la wiki. |
 | **01** | **[Contexto y Requisitos](01-contexto-y-requisitos)** | §1 Motivación · §2 Restricciones | Crisis hídrica, pregunta guía, RF/RNF y restricciones de diseño. |
 | **02** | **[Equipo y Roles](02-equipo-y-roles)** | §2 Roles y contribuciones | Perfiles, matriz RACI y trazabilidad de aportes. |
 | **03** | **[Solución y Arquitectura](03-solucion-y-arquitectura)** | §2 Arquitectura y diseño | Topología 4 capas, bloques HW/SW, UML, estándares y modelo de negocio. |
@@ -81,65 +75,14 @@ La wiki sigue el orden de los entregables del enunciado: **(1)** resumen y motiv
 
 ---
 
-## 5. Matriz de cumplimiento del enunciado
-
-| Entregable exigido | Dónde está | Estado |
-| :--- | :--- | :---: |
-| Resumen, motivación, justificación y estructura | Home + 01 | ✅ |
-| Restricciones de diseño (técnicas, económicas, regulatorias, espacio, escalabilidad, temporales) | 01 | ✅ |
-| Arquitectura y diagramas de bloques (hardware y software) | 03 | ✅ |
-| Desarrollo teórico modular, UML de la solución y de cada módulo | 03 + 05 | 🟡 |
-| Esquemático de hardware | 04 | 🟡 |
-| Estándares de ingeniería aplicados | 03 | ✅ |
-| Modelo de negocio | 03 | ✅ |
-| Configuración experimental, resultados y análisis | 07 + 08 | 🟡 |
-| Autoevaluación del protocolo de pruebas | 07 | ✅ |
-| Conclusiones, retos, trabajo futuro y referencias | 09 + 11 | 🟡 |
-| Anexos: código documentado, esquemáticos y material complementario | 11 | ⬜ |
-| Video demostrativo ≤ 5 min con todo el equipo | 08 | ⬜ |
-| Roles, actividades y contribuciones por integrante | 02 | ✅ |
-| Declaración de uso de IA (3 puntos obligatorios) | 10 | ⬜ |
-
-**Leyenda:** ✅ completo · 🟡 parcial o por verificar · ⬜ pendiente de redactar.
-
-> **📝 Cómo usar esta wiki como plantilla:** cada página termina con una lista **“Checklist de cierre”**. Los bloques `📝 TODO` indican exactamente qué falta escribir o qué evidencia adjuntar. Al completar un bloque, elimínelo y actualice la matriz de esta Home.
-
----
-
-## 6. Accesos de demostración para evaluación (@juanmalk)
+## 5. Accesos de demostración para evaluación (@juanmalk)
 
 | Recurso | Acceso | Credenciales | Estado |
 | :--- | :--- | :--- | :---: |
-| **Tablero local embebido (WLAN)** | `http://wms-esp32.local` · alternativa `http://192.168.4.1` | Usuario: `admin` · Contraseña: *pendiente* | 🟡 |
-| **Tablero global (Ubidots)** | *pendiente de enlace público* | Token de solo lectura: *pendiente* | ⬜ |
-| **Video demostrativo** | *pendiente de enlace YouTube/Drive* | — | ⬜ |
-| **Repositorio** | <https://github.com/MarshallGomez1103/IoT_Challenge3> | — | 🟡 |
-
-> **📝 TODO — Accesos**
-> 1. Definir y probar la contraseña del tablero local (no publicar credenciales reales de administración).
-> 2. Crear un enlace público de solo lectura en Ubidots y un token restringido.
-> 3. Subir el video a YouTube (no listado) o Google Drive con reproducción directa.
-> 4. Confirmar que la wiki está compartida con `@juanmalk`.
-
----
-
-## 7. Cómo leer esta wiki
-
-| Si usted es… | Ruta recomendada |
-| :--- | :--- |
-| **Docente evaluador** | Home → 01 → 03 → 07 → 08 → 09 → 10 |
-| **Ingeniero que quiere reproducirlo** | 04 → 05 → 11 → 07 |
-| **Autoridad / público no técnico** | Home → 03 (modelo de negocio) → 08 (resultados) |
-
----
-
-## 8. Estado de la documentación
-
-- **Redactado y verificable:** contexto, requisitos, roles, arquitectura, hardware, software, IA y protocolo de pruebas.
-- **Por verificar con evidencia:** cifras de QA, KPIs y capturas de telemetría.
-- **Por redactar:** conclusiones (09), declaración de IA (10) y anexos/código (11).
-
-> **📌 Nota de entrega:** según el enunciado, una vez realizada la entrega en Teams la wiki **no podrá modificarse**. Cualquier cambio posterior no será tenido en cuenta para la evaluación.
+| **Tablero local embebido (WLAN)** | `http://wms-esp32.local` · alternativa `http://192.168.4.1` | Usuario: `admin` · Contraseña: pendiente | Parcial |
+| **Tablero global (Ubidots)** | pendiente de enlace público | Token de solo lectura: pendiente | Pendiente |
+| **Video demostrativo** | pendiente de enlace YouTube/Drive | — | Pendiente |
+| **Repositorio** | <https://github.com/MarshallGomez1103/IoT_Challenge3> | — | Parcial |
 
 ---
 

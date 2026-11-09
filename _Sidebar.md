@@ -1,6 +1,6 @@
-### 🌊 WMS · Challenge #3
+### WMS · Challenge #3
 
-**[🏠 Inicio](Home)**
+**[Inicio](Home)**
 
 ---
 

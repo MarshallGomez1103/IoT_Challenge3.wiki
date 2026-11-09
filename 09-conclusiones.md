@@ -38,7 +38,7 @@ El enunciado evalúa tres competencias; conviene cerrar cada una explícitamente
 | **Autoaprendizaje** | 25 % | Integración de MQTT, SQLite, Gemini API y despliegue en Raspberry Pi. |
 
 > **📝 TODO — Comunicación en segunda lengua**
-> El RPA de comunicación menciona “expresión en una segunda lengua (inglés)”. Ya se incluyó un **abstract en inglés** en [Home §1.1](Home); revíselo y ajústelo antes de la entrega.
+> El RPA de comunicación menciona “expresión en una segunda lengua (inglés)”. Añadir un **abstract en inglés** de 150–200 palabras al inicio de la wiki o en este módulo antes de la entrega.
 
 ---
 
