@@ -5,28 +5,26 @@
 
 **Propósito:** justificar el problema, formalizar la pregunta guía y convertirla en requisitos verificables y restricciones de diseño que gobiernan todo el proyecto.
 
-> **📍 Ubicación en la guía:** Enunciado §1 *Contextualización* y §2 *Solución propuesta → restricciones de diseño*.
-
 ---
 
 ## 1. Contexto ambiental: la crisis hídrica de Sabana Centro (2026)
 
-El Fenómeno de El Niño 2026 tensionó de forma severa el balance hídrico de la Sabana Centro de Cundinamarca. Situada entre **2 476 y 2 600 m s. n. m.**, con presiones atmosféricas típicas de **740–761 hPa** e índices UV extremos superiores a **11**, estas condiciones de altiplano aceleran el déficit de presión de vapor y la **evaporación potencial** de los cuerpos de agua superficiales. Según el IDEAM [1] y la CAR [2], **20 municipios de la región se encuentran en riesgo extremo** de desabastecimiento.
+El Fenómeno de El Niño 2026 tensionó de forma severa el balance hídrico de la Sabana Centro de Cundinamarca. Situada entre **2 476 y 2 600 m s. n. m.**, con presiones atmosféricas típicas de **740–761 hPa** e índices UV extremos superiores a **11**, estas condiciones de altiplano aceleran el déficit de presión de vapor y la **evaporación potencial** de los cuerpos de agua superficiales. Según el IDEAM [1](https://www.minambiente.gov.co/gobierno-confirma-inicio-del-fenomeno-de-el-nino-y-alerta-sobre-su-alcance/) y la CAR [2](https://caracol.com.co/2026/06/16/fenomeno-del-nino-los-municipios-en-cundinamarca-con-mayor-riesgo-de-desabastecimiento-de-agua/), **20 municipios de la región se encuentran en riesgo extremo** de desabastecimiento.
 
-El problema de fondo no es únicamente la escasez, sino la **ausencia de instrumentación densa y asequible** que permita observar el recurso en tiempo real. Las autoridades tipificaron **16 escenarios de riesgo crítico** agravados por la sobredemanda agroindustrial [3], lo que exige monitoreo hidrometeorológico distribuido y continuo como ordena el Plan de Contingencia regional (UAEGRD) [4].
+El problema de fondo no es únicamente la escasez, sino la **ausencia de instrumentación densa y asequible** que permita observar el recurso en tiempo real. Las autoridades tipificaron **16 escenarios de riesgo crítico** agravados por la sobredemanda agroindustrial [3](https://www.infobae.com/colombia/2026/07/08/fenomeno-del-nino-en-colombia-estos-son-los-16-escenarios-de-riesgo-que-podria-vivir-bogota/), lo que exige monitoreo hidrometeorológico distribuido y continuo como ordena el Plan de Contingencia regional (UAEGRD) [4](https://www.cundinamarca.gov.co/wcm/connect/107cf680-7a33-47d6-8f65-0d534e1de1e2/PLAN+DE+CONTINGENCIA+FEN%C3%93MENO+EL+NI%C3%91O.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-107cf680-7a33-47d6-8f65-0d534e1de1e2-pV1Ji5v).
 
-> **Nota técnica:** un descenso del nivel puede deberse a consumo programado o a una anomalía hidrometeorológica real. Solo la **fusión multivariable** de las señales clave (nivel, radiación solar relativa, temperatura, humedad y presión) junto con la estimación de evaporación potencial permite discriminar ambos escenarios y evitar falsas alarmas.
+Un descenso del nivel puede deberse a consumo programado o a una anomalía hidrometeorológica real. La **fusión multivariable** de nivel, radiación solar relativa, temperatura, humedad y presión, junto con la estimación de evaporación potencial, permite discriminar ambos escenarios y reducir falsas alarmas.
 
 ### Impactos críticos territoriales
 
 | Categoría | Indicador / magnitud | Fuente / justificación |
 | :--- | :--- | :--- |
-| **Municipios en riesgo extremo** | 20 municipios con desabastecimiento proyectado | CAR Cundinamarca [2] |
-| **Escenarios críticos** | 16 escenarios de riesgo hídrico severo + sobredemanda agroindustrial | CAR / Infobae [3] |
-| **Déficit de precipitación** | Reducción de recarga en cuencas altas | Minambiente / IDEAM [1] |
-| **Altitud y presión** | 2 476–2 600 m s. n. m. · 740–761 hPa | Incremento del déficit de presión de vapor (NASA POWER) |
+| **Municipios en riesgo extremo** | 20 municipios con desabastecimiento proyectado | CAR Cundinamarca [2](https://caracol.com.co/2026/06/16/fenomeno-del-nino-los-municipios-en-cundinamarca-con-mayor-riesgo-de-desabastecimiento-de-agua/) |
+| **Escenarios críticos** | 16 escenarios de riesgo hídrico severo + sobredemanda agroindustrial | CAR / Infobae [3](https://www.infobae.com/colombia/2026/07/08/fenomeno-del-nino-en-colombia-estos-son-los-16-escenarios-de-riesgo-que-podria-vivir-bogota/) |
+| **Déficit de precipitación** | Reducción de recarga en cuencas altas | Minambiente / IDEAM [1](https://www.minambiente.gov.co/gobierno-confirma-inicio-del-fenomeno-de-el-nino-y-alerta-sobre-su-alcance/) |
+| **Altitud y presión** | 2 476–2 600 m s. n. m. · 740–761 hPa | Incremento del déficit de presión de vapor ([NASA POWER](https://power.larc.nasa.gov/)) |
 | **Radiación solar** | 12.4–24.3 MJ/m²/día (UV > 11) | Acelera la pérdida hídrica (proxy: LDR) |
-| **Brecha de instrumentación** | Mediciones manuales y datos rezagados | Impide la gestión preventiva (Plan de Contingencia [4]) |
+| **Brecha de instrumentación** | Mediciones manuales y datos rezagados | Impide la gestión preventiva ([Plan de Contingencia](https://www.cundinamarca.gov.co/wcm/connect/107cf680-7a33-47d6-8f65-0d534e1de1e2/PLAN+DE+CONTINGENCIA+FEN%C3%93MENO+EL+NI%C3%91O.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-107cf680-7a33-47d6-8f65-0d534e1de1e2-pV1Ji5v)) |
 
 ---
 
@@ -34,7 +32,7 @@ El problema de fondo no es únicamente la escasez, sino la **ausencia de instrum
 
 **Problema:** las autoridades de Sabana Centro no cuentan con observación continua, distribuida y de bajo costo que relacione el estado del agua con el forzamiento atmosférico, por lo que las decisiones de racionamiento y protección llegan tarde.
 
-**Pregunta guía (texto oficial):**
+**Pregunta guía:**
 
 > ¿Cómo diseñar un sistema IoT que mida y analice en tiempo real el nivel y/o caudal del agua, la evaporación potencial y variables meteorológicas (radiación solar, temperatura, humedad y presión atmosférica) en la región Sabana Centro (Cundinamarca), que combine múltiples señales ambientales críticas mediante lógica de fusión para generar alertas válidas y emita alertas tempranas “in situ” y en un “tablero de control” local y global a las autoridades locales de manera efectiva?
 
@@ -48,26 +46,17 @@ El problema de fondo no es únicamente la escasez, sino la **ausencia de instrum
 
 ---
 
-## 3. Reto y alcance del prototipo
+## 3. Objetivos
 
-**Reto:** desarrollar un prototipo funcional de un sistema IoT de bajo costo para monitorear la disponibilidad y escasez de agua en puntos críticos de suministro y almacenamiento de Sabana Centro, y alertar a la comunidad y a las autoridades ante niveles peligrosos de desabastecimiento o sequía.
+**Objetivo general.** Desarrollar un prototipo funcional de un sistema IoT de bajo costo para monitorear la disponibilidad y escasez de agua en puntos críticos de suministro y almacenamiento de Sabana Centro (Cundinamarca), y alertar a la comunidad y a las autoridades ante niveles peligrosos de desabastecimiento o sequía.
 
-**Incluido en el alcance**
+**Objetivos específicos.**
 
-- Un nodo de borde (ESP32) con cuatro sensores y tres actuadores de alarma.
-- Un gateway local (Raspberry Pi 4) con Mosquitto y SQLite.
-- Tablero local embebido y tablero global en Ubidots.
-- Módulo de IA sobre datos históricos del gateway.
-- Documentación, video y declaración de uso de IA.
-
-**Fuera del alcance (fase de escalamiento)**
-
-- Despliegue en reservorios abiertos, bocatomas o red de acueducto real.
-- Certificación IP67, energía solar autónoma y conectividad LoRaWAN/NB-IoT.
-- Medición de caudal (el prototipo mide **nivel**; el caudal se plantea como trabajo futuro).
-
-> **📝 TODO — Alcance**
-> Confirmar con el docente si la medición de **caudal** es obligatoria o si el nivel satisface el requisito (“nivel y/o caudal”).
+1. Diseñar e implementar un nodo de borde (ESP32) con adquisición de nivel, variables meteorológicas y radiación, y alarmas autónomas *in situ*.
+2. Configurar un gateway local (Raspberry Pi 4) con broker Mosquitto y persistencia SQLite bajo estrategia *Offline-First*.
+3. Desarrollar un tablero local embebido y un tablero global en Ubidots con control bidireccional de alarmas.
+4. Integrar un módulo de inteligencia artificial sobre los históricos del gateway para predicción, detección de anomalías y recomendación.
+5. Documentar el diseño, la implementación y la validación en la wiki, el video y la declaración de uso de IA.
 
 ---
 
@@ -135,33 +124,22 @@ Cualquier llamada bloqueante como `pulseIn()`, `delay()` o una lectura sincróni
 1. **Captura por interrupción de hardware (`ISR` en `IRAM`):** interrupción por flanco `CHANGE` sobre el pin `ECHO`. Declarada con `IRAM_ATTR` para ejecutar desde RAM interna y evitar el *Guru Meditation Error* durante el uso de Wi-Fi/Flash. Usa variables `volatile` y `micros()`, delegando el cálculo y el timeout de eco perdido (35 ms) al hilo principal.
 2. **Planificador cooperativo por `millis()`:** ventanas temporales para clima (1 000–2 000 ms), refresco de UI (250 ms, con *debounce*), red (`server.handleClient()` continuo) y MQTT (`mqttClient.loop()` no bloqueante).
 
-### Estudio ACP vs. regla operativa del firmware
+### Cálculo de los pesos del índice ambiental
 
-Es crucial distinguir el estudio estadístico regional de la regla operativa programada en el ESP32:
+Los pesos internos del bloque ambiental no son arbitrarios. Se derivaron de un análisis de sensibilidad local sobre 26 años de datos diarios de **NASA POWER** para **Chía, Cundinamarca** (agosto, 2000–2025), usando la evapotranspiración de referencia **FAO-56 Penman-Monteith**:
 
-| Concepto | Fundamento técnico |
-| :--- | :--- |
-| **Estudio ACP regional** (Neusa + NASA POWER, n = 31) | Descomposición L1 de PC1: **17.34 % nivel simulado / 82.66 % ambiente**. PC1 explica el **45.27 %** de la varianza total a escala mensual y regional. |
-| **Regla operativa del firmware** | Ponderación local: **80 % nivel / 20 % ambiente** (umbral 70 %, histéresis 65 %). |
-| **Justificación de la discrepancia** | El ACP describe la tendencia hídrica regional; la regla del ESP32 prioriza el nivel local para alertar de inmediato ante extracciones bruscas, con independencia de la estacionalidad climática. |
+1. Se calculó el rango intercuartílico ($IQR = Q_{75} - Q_{25}$) de temperatura, humedad relativa, presión y radiación solar para la zona.
+2. Se perturbó cada variable en $\pm IQR$ y se midió el cambio medio en $ET_0$.
+3. Se normalizaron las sensibilidades para que sumaran 100 %.
 
----
+| Variable | Peso interno |
+| :--- | :---: |
+| Radiación solar (proxy LDR) | 74.74 % |
+| Temperatura | 14.79 % |
+| Aire seco (humedad relativa invertida) | 10.26 % |
+| Presión baja | 0.21 % |
 
-## 9. Supuestos y limitaciones declaradas
-
-- El tanque de laboratorio es un modelo a escala (lleno = 5 cm, vacío = 20 cm).
-- La LDR es un **proxy** de radiación solar, no un piranómetro calibrado.
-- La ETP se estima con un modelo empírico (Rohwer/Dalton), no con lisímetro.
-- Las cifras de presión y clima corresponden a Sabana Centro (~2 560 msnm) y no a un sitio específico certificado.
-
----
-
-## ✅ Checklist de cierre
-
-- [ ] Confirmar si el caudal es obligatorio o si el nivel cumple el requisito.
-- [ ] Validar que cada RF/RNF tenga al menos una prueba asociada en 07.
-- [ ] Revisar que las restricciones cubran las siete categorías del enunciado.
-- [ ] Enlazar la fuente NASA POWER del estudio ACP en 11.
+La regla operativa del firmware combina este bloque ambiental con el nivel del tanque en una proporción **80/20**: 80 % nivel y 20 % ambiente. El detalle de la implementación se desarrolla en [03 · Solución y Arquitectura](03-solucion-y-arquitectura).
 
 ---
 **Navegación:** [← Inicio](Home) · [02 · Equipo y Roles →](02-equipo-y-roles)
