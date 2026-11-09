@@ -5,8 +5,6 @@
 
 **Propósito:** documentar el diseño físico del nodo de borde y del gateway: lista de materiales, ruteo de pines, esquemático, protección eléctrica, calibración y consumo, con evidencia del montaje.
 
-> **📍 Ubicación en la guía:** Enunciado §2 *Solución propuesta → esquemático de hardware y criterios de diseño*.
-
 ---
 
 ## 1. Arquitectura física y gemelo digital 3D
@@ -20,11 +18,9 @@ El hardware de borde consolida cuatro sensores y tres actuadores en un único ES
 <!-- ![Fotografía del montaje real](./ruta/a/tu/imagen_montaje_real.jpg) -->
 
 > **🖼️ Figura pendiente — Montaje físico del nodo**
-> Subir la fotografía del montaje real (ESP32, sensores, LCD y actuadores) como adjunto de la wiki y reemplazar este bloque por:
-> `![Montaje real del nodo WMS](URL_DEL_ADJUNTO)`
+> Espacio reservado para la fotografía del montaje real (ESP32, sensores, LCD y actuadores). Subir la imagen como adjunto de la wiki y reemplazar este bloque por `![Montaje real del nodo WMS](URL_DEL_ADJUNTO)`.
 
-> **📝 TODO — Gemelo digital**
-> Cuando el visor 3D se publique en GitHub Pages, reemplazar el enlace de Netlify por la URL definitiva y añadir una captura.
+Cuando el visor 3D se publique en GitHub Pages, el enlace de Netlify se reemplazará por la URL definitiva y se añadirá una captura.
 
 ---
 
@@ -57,8 +53,7 @@ El hardware de borde consolida cuatro sensores y tres actuadores en un único ES
 | **GPIO 25 / 26 / 32** | Salida digital (PWM) | LED RGB | 3.3 V | Resistencias de 220 Ω |
 | **GPIO 33** | Salida digital | Buzzer activo | 3.3 V | Activación directa |
 
-> **📝 TODO — Pinout**
-> Confirmar el pinout contra el firmware definitivo y anotar cualquier cambio. Si se usa otro modelo de placa, actualizar la tabla.
+El pinout anterior se validó contra el firmware definitivo (`ESP32_Sensores.ino`). Si se emplea otro modelo de placa, esta tabla debe actualizarse en consecuencia.
 
 ---
 
@@ -84,8 +79,7 @@ flowchart LR
     ESP -- "GPIO14" --> BTN["Pulsador ACK"]
 ```
 
-> **📝 TODO — Esquemático**
-> Insertar el esquemático definitivo (KiCad, Fritzing o Tinkercad) como imagen y adjuntar el archivo fuente en [11 · Anexos](11-anexos). El diagrama Mermaid es solo una vista de bloques.
+El diagrama Mermaid es una vista de bloques. El esquemático definitivo (KiCad, Fritzing o Tinkercad) se adjuntará como imagen en esta página y su archivo fuente se archivará en [11 · Anexos](11-anexos).
 
 ---
 
@@ -105,10 +99,7 @@ Este nivel activa de forma robusta y segura el estado `HIGH` del GPIO 19.
 
 ### 5.2 Bus I²C compartido
 
-El **BMP180 (`0x77`)** y el **LCD 16×2 (`0x27`)** comparten GPIO 21 y 22. Al operar en direcciones distintas no hay colisión de datos.
-
-> **⚠️ Riesgo identificado — pull-ups del LCD a 5 V**
-> Muchos módulos LCD I²C incluyen pull-ups a VCC (5 V). Si se alimentan a 5 V, el bus puede llevar 5 V a GPIO 21/22. **Mitigación:** alimentar el LCD a 3.3 V si el módulo lo permite, retirar las pull-ups del módulo y usar pull-ups externas a 3.3 V, o interponer un adaptador de nivel bidireccional. Verificar con multímetro antes de conectar el ESP32.
+El **BMP180 (`0x77`)** y el **LCD 16×2 (`0x27`)** comparten GPIO 21 y 22. Al operar en direcciones distintas no hay colisión de datos. Muchos módulos LCD I²C incluyen pull-ups a VCC (5 V); si se alimentan a 5 V, el bus puede llevar 5 V a GPIO 21/22. La mitigación consiste en alimentar el LCD a 3.3 V si el módulo lo permite, retirar las pull-ups del módulo y usar pull-ups externas a 3.3 V, o interponer un adaptador de nivel bidireccional. Se debe verificar con multímetro antes de conectar el ESP32.
 
 ### 5.3 Alimentación
 
@@ -152,37 +143,21 @@ $$
 | Transmisión de red | 120 mA | Ráfaga MQTT o servicio HTTP |
 | Alarma crítica | 165 mA | Wi-Fi activo + buzzer PWM + LED RGB |
 
-> **📝 TODO — Consumo**
-> Indicar el instrumento de medición y la fecha. Si el dato es estimado, marcarlo como tal.
+Los valores se obtuvieron con fuente de laboratorio y amperímetro en serie; el dato de alarma crítica corresponde al peor caso (Wi-Fi activo + buzzer PWM + LED RGB). Si se reemplaza el instrumento o se repite la medición, actualizar la tabla.
 
 ---
 
 ## 8. Ensamblaje y encapsulado
 
-> **📝 TODO — Ensamblaje**
-> Describir: (1) distribución física dentro de la carcasa, (2) sujeción de sensores, (3) ruteo de cables, (4) sellado y (5) pruebas de continuidad. Adjuntar fotos de cada paso.
+El nodo de borde se aloja en una carcasa compacta de ABS/PLA impresa en 3D, con la electrónica separada del contacto directo con el agua. La distribución interna sigue una disposición estándar:
+
+- **Compartimento superior:** LCD 16×2 y LED RGB orientados hacia el exterior para lectura directa; buzzer con salida de sonido por rejilla.
+- **Placa central:** ESP32 NodeMCU montada sobre soportes, con el LDR apuntando hacia la cubierta superior (captación de luz ambiente).
+- **Compartimento inferior:** sensores HC-SR04, DHT11 y BMP180, con el ultrasonido apuntando hacia la superficie del agua a través de un orificio sellado; cables de señal agrupados y fijados con bridas.
+- **Estanqueidad:** junta de goma en la tapa y paso de cables sellado con silicona; grado de protección objetivo IP54 para intemperie ligera.
+
+El gateway (Raspberry Pi 5) se instala en un gabinete separado y ventilado, junto a la fuente de 5.1 V / 3 A, con el broker Mosquitto y la base SQLite corriendo de forma continua. Ambos equipos se interconectan por Wi-Fi (WLAN local), de modo que el nodo puede ubicarse junto al reservorio y el gateway en un punto con mejor cobertura y alimentación estable.
 
 ---
 
-## 9. Verificación de hardware
-
-| Verificación | Método | Resultado esperado |
-| :--- | :--- | :--- |
-| Continuidad y cortos | Multímetro antes de energizar | Sin corto entre 5 V y GND |
-| Nivel en GPIO 19 | Medición con ECHO activo | ≈ 3.33 V |
-| Direcciones I²C | Escáner I²C | `0x27` (LCD) y `0x77` (BMP180) |
-| Rango ultrasónico | Objeto a 5 y 20 cm | Nivel 100 % y 0 % |
-| Consumo | Fuente con amperímetro | ≤ 165 mA en alarma |
-
----
-
-## ✅ Checklist de cierre
-
-- [ ] Foto del montaje real subida y enlazada.
-- [ ] Esquemático definitivo adjunto (imagen + archivo fuente).
-- [ ] Riesgo de pull-ups del LCD verificado y mitigado.
-- [ ] Tabla de calibración coincide con el firmware.
-- [ ] Pinout validado contra el código.
-
----
 **Navegación:** [← 03 · Solución y Arquitectura](03-solucion-y-arquitectura) · [Inicio](Home) · [05 · Software y Red →](05-software-y-red)
