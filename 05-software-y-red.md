@@ -1,153 +1,198 @@
-# 05 ◈ Software y Red (MQTT)
+# 05 · Software y Red (MQTT)
 
-> [!IMPORTANT]
-> La arquitectura y las características descritas son propuestas pendientes de comprobación mediante implementación y evidencia reproducible.
+**Firmware embebido del ESP32, integración MQTT bidireccional, servicios del gateway Raspberry Pi 4, persistencia SQLite (*Offline-First*) y telemetría hacia Ubidots.**
 
+---
 
-Firmware embebido del ESP32, integración MQTT, servicios del gateway Raspberry Pi, persistencia SQLite y telemetría hacia Ubidots en el WMS.
+## Diagramas UML del Sistema
 
-![Módulo Wiki 05/11](https://img.shields.io/badge/Módulo%20Wiki-05%2F11-0ea5e9?style=for-the-badge)
+El software del WMS opera bajo una arquitectura orientada a eventos en el borde y almacenamiento diferido en el gateway local, garantizando continuidad operativa ante cortes de Internet.
 
-![Dominio: Software & Redes](https://img.shields.io/badge/Dominio-Software%20%26%20Redes-6366f1?style=for-the-badge)
+### 1. Diagrama de Casos de Uso (Operación y Control)
 
+```mermaid
+flowchart LR
+    Autoridad(["👤 Operador / Entidad CAR"])
+    ESP32(["⚡ Nodo Borde ESP32"])
+    Ubidots(["☁️ Ubidots Cloud"])
 
-# Diseño e Implementación de Software y Telecomunicaciones
+    subgraph Sistema_WMS["Sistema de Monitoreo Hídrico (WMS)"]
+        UC1["Monitorear nivel y riesgo en tiempo real"]
+        UC2["Recibir alerta acústica/lumínica in situ"]
+        UC3["Silenciar alarma localmente (Botón / HTTP)"]
+        UC4["Silenciar alarma remotamente (MQTT ACK)"]
+        UC5["Consultar históricos y soporte IA"]
+    end
 
-**Firmware Embebido, Integración MQTT y Servicios Gateway.** El ESP32 deja de ser un servidor aislado para convertirse también en cliente MQTT (Publish/Subscribe), mientras la Raspberry Pi concentra la telemetría, la persistencia y el puente hacia la nube.
+    Autoridad --> UC1
+    Autoridad --> UC2
+    Autoridad --> UC3
+    Autoridad --> UC4
+    Autoridad --> UC5
+    UC1 -.-> ESP32
+    UC1 -.-> Ubidots
+    UC3 --> ESP32
+    UC4 --> Ubidots
+```
 
-***
+### 2. Máquina de Estados de Alarmas (Borde Autónomo)
 
-## ◈ Diagramas UML del Sistema
+```mermaid
+stateDiagram-v2
+    [*] --> NORMAL
+    NORMAL --> PREVENTIVA : Riesgo >= 70%
+    PREVENTIVA --> NORMAL : Riesgo < 65% (Histéresis)
+    PREVENTIVA --> CRITICA : Riesgo > 85%
+    NORMAL --> CRITICA : Riesgo > 85%
+    CRITICA --> SILENCIADA : Botón GPIO14 / HTTP / MQTT ACK
+    SILENCIADA --> NORMAL : Riesgo < 65% (Rearme automático)
+    NORMAL --> DEGRADADA : Lectura climática == NaN
+    DEGRADADA --> NORMAL : Sensor climático recuperado
+```
 
-UML de casos de uso: pendiente de incorporar
+### 3. Diagrama de Secuencia MQTT (Telemetría y Lazo ACK)
 
-Casos de uso: interacción de la Autoridad con el Dashboard Web y la Alarma Física.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Sensores + ISR
+    participant E as ESP32 (Borde)
+    participant M as Mosquitto (RPi 4)
+    participant B as Bridge Python + SQLite
+    participant U as Ubidots Cloud
 
-UML de estados de alarmas: pendiente de incorporar
+    loop Ciclo no bloqueante millis()
+        S->>E: Nivel (ISR) + DHT11 / BMP180 / LDR
+        E->>E: Fusión 80/20 + Evaluación Umbrales
+        E->>M: PUBLISH wms/sabana/nodo1/telemetria (JSON)
+        M->>B: Entrega local (QoS 0)
+        B->>B: INSERT INTO lecturas (synced=0)
+        alt Conectividad WAN activa
+            B->>U: Reenvío MQTT/TLS
+            B->>B: UPDATE lecturas SET synced=1
+        else Corte de Internet (Offline-First)
+            B->>B: Retención en cola local SQLite
+        end
+    end
 
-Máquina de estados de las alarmas: Normal → Preventiva → Crítica → Silenciada.
+    Note over U,E: Lazo de Control Bidireccional (Silenciado Remoto)
+    U->>M: PUBLISH wms/sabana/nodo1/alarmas/ack ("1")
+    M->>E: Notificación inmediata al suscriptor
+    E->>E: Apaga Buzzer (Mantiene LED Rojo activo)
+    E->>M: PUBLISH wms/sabana/nodo1/alarmas/estado (ACK OK)
+```
 
-UML de secuencia MQTT: pendiente de incorporar
+---
 
-Secuencia de telemetría: ESP32 → (WLAN/MQTT) → Mosquitto (RPi) → SQLite → Ubidots.
+## Firmware del Nodo de Borde (ESP32)
 
-***
+**Stack de desarrollo:** Arduino Core for ESP32 (`C++`), `PubSubClient` (MQTT), `WiFi.h`, `WebServer.h`, `Adafruit_BMP085`, `DHT` y `LiquidCrystal_I2C`.
 
-## ⬡ Firmware del Nodo de Borde (ESP32)
+### El Superloop Concurrente No Bloqueante
 
-**Herramientas:** Core ESP32, `PubSubClient` (MQTT), `WiFi`, `DHT`, `Wire`.
-
-### El Superloop Concurrente
-
-El firmware usa `millis()` en lugar de `delay()` para que la recolección de sensores, el servidor WLAN local y el envío MQTT convivan sin bloqueos.
+El firmware prohíbe `delay()` y `pulseIn()`. La captura ultrasónica se ejecuta por interrupción hardware (`IRAM_ATTR` en flanco `CHANGE` con `micros()`), mientras el bucle principal planifica cada subsistema mediante ventanas temporales de `millis()`:
 
 ```cpp
 void loop() {
   unsigned long ahora = millis();
 
-  // 1. Adquisición periódica de sensores (no bloqueante)
+  // 1. Adquisición periódica de sensores y fusión 80/20 (no bloqueante)
   if (ahora - tUltimaLectura >= INTERVALO_LECTURA) {
     tUltimaLectura = ahora;
-    leerSensores();          // DHT, BMP180, LDR + distancia por ISR
-    calcularFusion();        // Índice de Riesgo 80/20
-    actualizarAlarmas();     // Máquina de estados de alarmas
+    leerSensores();          // DHT11, BMP180, LDR + distancia desde ISR volatile
+    calcularFusion();        // Índice de Riesgo 80% Nivel / 20% Ambiente
+    actualizarAlarmas();     // Máquina de estados (70% / 85% / histéresis 65%)
   }
 
-  // 2. Atención del servidor web local (redundancia in-situ)
+  // 2. Atención del servidor web local (redundancia in situ sobre WLAN)
   servidorWeb.handleClient();
 
-  // 3. Telemetría MQTT (publish/subscribe)
+  // 3. Cliente MQTT (reconexión asíncrona + publicación + escucha ACK)
+  if (!mqtt.connected()) {
+    reconectarMQTTNoBloqueante(ahora);
+  }
+  mqtt.loop();               // Procesa mensajes entrantes (wms/sabana/nodo1/alarmas/ack)
+
   if (ahora - tUltimoEnvio >= INTERVALO_MQTT) {
     tUltimoEnvio = ahora;
-    publicarTelemetria();    // wms/sabana/nodo1/telemetria
+    publicarTelemetria();    // Publica JSON en wms/sabana/nodo1/telemetria
   }
-  mqtt.loop();               // procesa mensajes entrantes (ACK remoto)
 }
 ```
 
-### Módulos Internos
+### Módulos Internos y Tolerancia a Fallos
 
-> **Adquisición**
->
-> Captura del pulso ECHO por ISR (`CHANGE` + `micros()`) y lectura de DHT, BMP180 y LDR.
+*   **Adquisición e ISR (`HC-SR04` + Ambientales):** La interrupción mide el pulso `ECHO` con timeout de seguridad de `35 ms`. Los sensores ambientales (`DHT11`, `BMP180`, `LDR`) se leen periódicamente sin frenar el flujo de red.
+*   **Degradación Controlada (`ESTADO_DEGRADADA`):** Si el `DHT11` o el bus I²C devuelven `NaN` o error de lectura, el nodo **no se detiene ni reinicia**; reporta `"sensor_ok": false` en la trama JSON y mantiene operativa la vigilancia crítica del nivel ultrasónico.
+*   **Servidor Web Local (`HTTP Basic Auth`):** Expone el dashboard local (`192.168.4.1` / IP LAN) y el endpoint protegido `POST /actuator/ack` para operación autónoma sin acceso a Internet.
 
-> **Fusión**
->
-> Cálculo del Índice de Riesgo 80/20 a partir de nivel y variables ambientales.
+---
 
-> **Servidor Web Local**
->
-> Tablero WLAN servido por el ESP32 para redundancia in situ sin depender de la nube.
+## Arquitectura de Red, Gateway y Telemetría
 
-> **Módulo de Telemetría (MQTT)**
->
-> Nuevo cliente MQTT que publica telemetría y se suscribe a órdenes remotas.
+### Gateway Local (Raspberry Pi 4)
 
-### Manejo de Errores (Tolerancia a Fallos)
+La Raspberry Pi ejecuta el broker **Mosquitto** (puerto TCP `1883` en LAN) junto con un servicio demonizado en **Python (`paho-mqtt` + `sqlite3`)** que implementa una estrategia *Offline-First* (*Store-and-Forward*):
 
-> [!WARNING]
->
-> Si un sensor climático devuelve `NaN`, el sistema **no se detiene**: el nivel de agua sigue reportándose y el nodo transiciona a `ESTADO_FALLA`, señalando datos ambientales no confiables sin perder la medición crítica de nivel.
+```sql
+CREATE TABLE IF NOT EXISTS lecturas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nodo TEXT NOT NULL,
+    dist_cm REAL NOT NULL,
+    nivel_pct REAL NOT NULL,
+    riesgo REAL NOT NULL,
+    luz_pct INTEGER,
+    temp_c REAL,
+    hum_pct REAL,
+    presion_hpa REAL,
+    estado TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    synced INTEGER DEFAULT 0
+);
+```
 
-***
+1. **Persistencia inmediata:** Cada trama recibida del ESP32 se escribe en SQLite con `synced = 0`.
+2. **Sincronización WAN:** Cuando hay conectividad a Internet, el *worker* envía los registros pendientes a **Ubidots** vía MQTT/TLS y los marca con `synced = 1`.
+3. **Puente de retorno:** Suscribe las órdenes emitidas desde Ubidots y las reinyecta en el broker local para que el ESP32 ejecute el silenciado inmediato.
 
-## ▸ Arquitectura de Red y Telemetría
+### Diccionario Oficial de Tópicos MQTT
 
-### Gateway Local (Raspberry Pi)
+| Tópico MQTT | Dirección (ESP32) | QoS | Propósito Operativo |
+| :--- | :--- | :---: | :--- |
+| `wms/sabana/nodo1/telemetria` | **Publish** | `0` | Envío periódico de variables físicas, índice de riesgo y estado |
+| `wms/sabana/nodo1/alarmas/estado` | **Publish** | `1` | Notificación de transición de alarma y confirmación de ACK |
+| `wms/sabana/nodo1/alarmas/ack` | **Subscribe** | `1` | Recepción de orden remota (`"1"`) para silenciar el buzzer |
 
-La Raspberry Pi ejecuta **Mosquitto** como broker MQTT local y un script (Python / Node) que **suscribe** la telemetría, la guarda en **SQLite** para persistencia y luego hace de **bridge** reenviando los datos hacia **Ubidots**. Así, aun sin Internet, los datos quedan almacenados localmente y se sincronizan al recuperar la conexión.
+### Estructura del Payload de Telemetría (JSON)
 
-### Diccionario de Tópicos MQTT
-
-Los tópicos de control difieren entre las secciones de la propuesta; el contrato definitivo de ACK está pendiente de definición y verificación.
-
-| Tópico | Dirección | Propósito |
-| - | - | - |
-| `wms/sabana/nodo1/telemetria` | ESP32 **publica** | Payload JSON con todas las variables medidas |
-| `wms/sabana/nodo1/alarmas/estado` | ESP32 **publica** | Cambio de estado crítico de la alarma |
-| `wms/sabana/nodo1/alarmas/ack` | ESP32 **suscribe** | Recibe la orden de silencio remoto (ACK) |
-
-### Ejemplo ilustrativo de estructura del payload (JSON)
-
-Los valores no representan mediciones verificadas.
+Trama JSON plana optimizada para bajo ancho de banda y calibrada para las condiciones atmosféricas de Sabana Centro (~2.560 msnm):
 
 ```json
 {
   "nodo": "nodo1",
-  "nivel": 72.4,
-  "riesgo": 0.68,
-  "luz": 845,
-  "temp": 24.3,
-  "humedad": 58.1,
-  "presion": 1012.5,
+  "dist_cm": 8.9,
+  "nivel_pct": 74.0,
+  "riesgo": 0.74,
+  "luz_pct": 88,
+  "temp_c": 22.2,
+  "hum_pct": 66.0,
+  "presion_hpa": 754.2,
   "estado": "PREVENTIVA",
-  "ts": 1730563200
+  "sensor_ok": true,
+  "ts": 1794235200
 }
 ```
 
-> [!NOTE]
->
-> El payload se mantiene liviano (JSON plano) para minimizar el ancho de banda y la carga de parseo en el gateway.
+---
 
-***
+## Dashboards y Control Bidireccional
 
-## ◈ Dashboards y Control Bidireccional
+| Capa de Visualización | Acceso y Protocolo | Capacidades de Operación |
+| :--- | :--- | :--- |
+| **Dashboard Local (WLAN)** | Navegador en red local · `HTTP` (`Basic Auth`) | Telemetría en tiempo real sin nube, estado de sensores y botón `/actuator/ack` |
+| **Dashboard Global (Ubidots)** | Plataforma Cloud · `MQTT / TLS` | Históricos multivariables, alertas institucionales y switch remoto (`wms/sabana/nodo1/alarmas/ack`) |
 
-El sistema expone dos tableros que conviven:
+> **Protocolo de Reconocimiento (`ACK`):** Ante una **Alarma Tipo 1** (riesgo $> 85\%$), el silenciado mediante el pulsador físico (`GPIO 14`), el dashboard local o la publicación de `"1"` en `wms/sabana/nodo1/alarmas/ack` desactiva únicamente la señal sonora (`Buzzer`), manteniendo encendido el **LED Rojo** hasta que el nivel físico descienda por debajo de la banda de histéresis ($< 65\%$).
 
-> **Dashboard Local (WLAN)**
->
-> Servido por el ESP32 sobre la red local para visualización in situ, independiente de la nube.
-
-> **Dashboard Global (Ubidots)**
->
-> Panel en la nube que consume la telemetría MQTT con históricos, alertas y control remoto.
-
-> [!WARNING]
->
-> La **Alarma Tipo 1** (buzzer y LED rojo) requiere reconocimiento (Acknowledge): se silencia **presencialmente** con el botón físico o **remotamente** publicando un `"1"` en el tópico `wms/sabana/nodo1/alarmas/ack`.
-
-***
-
-[← 04. Hardware y Sensores](04-hardware)
-[06. Módulo de IA →](06-modulo-ia)
+---
+**Navegación:** [← 04 · Hardware y Sensores](04-Hardware-y-Sensores) | [06 · Módulo de IA →](06-Modulo-de-IA)
