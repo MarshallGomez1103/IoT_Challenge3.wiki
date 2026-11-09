@@ -7,7 +7,7 @@
 ## Arquitectura General del Sistema (Topología de 4 Capas)
 
 *A continuación, se detalla el diagrama de componentes y el flujo bidireccional de telemetría y control:*
-![Diagrama de Arquitectura WMS](https://github.com/user-attachments/assets/fb5f4272-89c4-4230-a571-d0b2ac6069cc)
+![Diagrama de Arquitectura WMS](https://github.com/user-attachments/assets/2c81f822-8a69-4e78-967a-256a412ee3fb)
 
 
 1. **Percepción y Borde (ESP32):**
