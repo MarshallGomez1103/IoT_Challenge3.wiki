@@ -5,8 +5,6 @@
 
 **Propósito:** documentar de forma clara el rol, las actividades y las contribuciones de cada integrante, tal como exige el enunciado, y demostrar que la arquitectura de cuatro capas tiene un propietario técnico y soporte cruzado.
 
-> **📍 Ubicación en la guía:** Enunciado §2 *Entregables → roles, actividades y contribuciones*.
-
 ---
 
 ## 1. Perfiles del equipo
@@ -49,41 +47,15 @@ Esta tabla permite verificar que **todos los integrantes aportaron** a la soluci
 | 10 · Declaración de IA | Andrés Suárez | Equipo | Auditoría de herramientas |
 | 11 · Anexos y referencias | Andrés Suárez | Equipo | Código y bibliografía |
 
-> **📝 TODO — Contribuciones**
-> Ajustar autor/revisor según el trabajo real y añadir el porcentaje de contribución acordado por el equipo (debe sumar 100 %).
-
 ---
 
 ## 4. Bitácora de trabajo
 
-El enunciado exige trazabilidad de las actividades. La bitácora debe registrar, como mínimo: fecha, integrante, actividad, evidencia (commit, captura, medición) y estado.
+El enunciado exige trazabilidad de las actividades. La bitácora se mantiene en **Airtable**, donde el equipo registra en tiempo real la fecha, el integrante, la actividad, la evidencia y el estado de cada avance.
 
-| Fecha | Integrante | Actividad | Evidencia | Estado |
-| :--- | :--- | :--- | :--- | :---: |
-| *AAAA-MM-DD* | *Nombre* | *Descripción breve* | *Enlace o commit* | ⬜ |
-
-> **📝 TODO — Bitácora**
-> Reemplazar la fila de ejemplo por el registro real de reuniones e hitos. Si existe un documento externo, enlazarlo aquí:
-> **📘 Enlace de la bitácora:** `INSERTAR_ENLACE_BITACORA`
+> **Bitácora en tiempo real:** [Abrir en Airtable](https://airtable.com/app8d8vPCEn8xKzxy/pagjSZa25J5xyV1IK?share=show)
 
 Adicionalmente, el control de versiones y la auditoría de contribuciones técnicas (firmware, configuración de servidor y análisis de datos) se gestionan mediante el **historial de commits del repositorio**, lo que garantiza trazabilidad transparente.
-
----
-
-## 5. Declaración de contribuciones
-
-> **📝 TODO — Declaración**
-> Redactar un párrafo por integrante con: (1) qué diseñó, (2) qué implementó, (3) qué validó y (4) qué documentó. Firmar con nombre completo al final de la wiki o en 11 · Anexos.
-
----
-
-## ✅ Checklist de cierre
-
-- [ ] Los tres perfiles tienen foto, rol y tareas.
-- [ ] La matriz RACI cubre las cinco fases.
-- [ ] La tabla de contribuciones suma 100 % y coincide con los commits.
-- [ ] La bitácora tiene fechas y evidencias reales.
-- [ ] Cada integrante aparece con cámara encendida en el video (ver 08).
 
 ---
 **Navegación:** [← 01 · Contexto y Requisitos](01-contexto-y-requisitos) · [Inicio](Home) · [03 · Solución y Arquitectura →](03-solucion-y-arquitectura)
