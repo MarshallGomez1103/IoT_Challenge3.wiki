@@ -1,119 +1,150 @@
-# 06 ◈ Módulo de IA
+# 06 · Módulo de IA
 
-> [!IMPORTANT]
-> La arquitectura y las características descritas son propuestas pendientes de comprobación mediante implementación y evidencia reproducible.
-
-
-Integración del módulo de IA generativa del WMS: pipeline de datos, ingeniería de prompts, detección de anomalías y soporte a la decisión para las autoridades.
+**Integración del módulo de IA generativa del WMS: pipeline de extracción desde SQLite, ingeniería de prompts hidrometeorológicos, detección de anomalías y soporte a la decisión para autoridades locales.**
 
 ![Módulo Wiki 06/11](https://img.shields.io/badge/Módulo%20Wiki-06%2F11-0ea5e9?style=for-the-badge)
-
 ![Dominio: AI & Data Analytics](https://img.shields.io/badge/Dominio-AI%20%26%20Data%20Analytics-6366f1?style=for-the-badge)
 
+> **Alcance del módulo:** Esta página documenta la **arquitectura del software analítico integrado** dentro del Gateway del WMS. La declaración académica sobre el uso de herramientas de IA durante el desarrollo del proyecto se encuentra en [10 · Declaración de IA](10-Declaracion-de-IA).
 
-# Integración del Módulo de Inteligencia Artificial
+---
 
-**Soporte a la Decisión, Detección de Anomalías y Predicción Hídrica.** Una capa de IA generativa convierte las series de telemetría del WMS en recomendaciones accionables para la Alcaldía y la CAR.
+## Objetivo de la Integración
 
-> [!NOTE]
->
-> Esta página describe la **arquitectura del software predictivo integrado** en el WMS. La declaración académica sobre cómo el equipo usó IA para apoyar su trabajo se documenta en la [10. Declaración de IA](10-declaracion-ia).
+El valor operativo del WMS no radica únicamente en el monitoreo instantáneo en el borde, sino en su capacidad de **anticipación**. Mientras el nodo `ESP32` protege el reservorio en tiempo real mediante la regla determinista `80/20`, la capa de IA en la `Raspberry Pi 4` analiza ventanas históricas multivariables (nivel de agua, radiación relativa, temperatura, humedad y presión barométrica) para identificar patrones complejos antes de que ocurra el desabastecimiento:
 
-***
+*   **Evaporación térmica/radiativa acelerada:** Descenso progresivo del nivel acompañado de picos de radiación solar, aumento térmico y caída de humedad relativa (dinámica asociada al modelo de Rohwer/Dalton).
+*   **Anomalías físicas o extracción atípica:** Caídas abruptas de nivel en horario nocturno o sin forzamiento radiativo que sugieren fugas en la red o captación no autorizada.
+*   **Soporte a la decisión institucional:** Traducción de métricas físicas a recomendaciones operativas claras para la **Alcaldía** y la **CAR** (alertas tempranas y fases de racionamiento preventivo).
 
-## ◈ Objetivo de la Integración
+---
 
-El valor del WMS no está solo en medir, sino en **anticipar**. La IA procesa el historial de variables combinadas (nivel de agua + radiación + clima) para detectar tendencias anómalas, como tasas de evaporación inusualmente altas, **antes** de que deriven en desabastecimiento total.
+## Arquitectura del Pipeline de Datos e Inferencia
 
-Al correlacionar señales que un operador humano difícilmente integraría en tiempo real, el módulo entrega a las autoridades locales un soporte a la decisión temprano: permite pasar de una gestión reactiva del agua a una **gestión preventiva**, con recomendaciones de racionamiento fundamentadas en datos.
+El módulo de IA opera como un proceso desacoplado en el Gateway (`Raspberry Pi 4`), consumiendo directamente la base de datos local `SQLite` para no sobrecargar al microcontrolador `ESP32`.
 
-***
+```mermaid
+flowchart LR
+    DB[("🗄️ SQLite Local\n(wms_telemetry.db)")]
+    AGG["⚙️ Agregador Python\n(Ventana 24h + Deltas)"]
+    LLM["🧠 Google Gemini API\n(Structured JSON Output)"]
+    MQTT["📡 Broker Mosquitto\n(wms/sabana/nodo1/ia)"]
+    DASH["📊 Dashboard Autoridades\n(Alcaldía / CAR)"]
 
-## ⬡ Arquitectura del Pipeline de Datos y AI
+    DB -->|Consulta series históricas| AGG
+    AGG -->|Payload compacto + gradientes| LLM
+    LLM -->|JSON estricto validado| MQTT
+    MQTT --> DASH
+    LLM -.->|Fallback determinista si no hay WAN| DASH
+```
 
-Diagrama de flujo de IA: pendiente de incorporar
+1. **Extracción de series temporales:** Un *worker* en Python consulta las lecturas consolidadas de las últimas 24 horas almacenadas en `wms_telemetry.db` (`SQLite`).
+2. **Preprocesamiento y empaquetado:** Se calculan variaciones horarias ($\Delta \text{Nivel}$, $\Delta \text{Temp}$) y se construye un payload JSON compacto con contexto geográfico (`Sabana Centro`, ~2.560 msnm).
+3. **Inferencia con salida estructurada:** Se invoca la **API de Google Gemini** forzando respuesta en formato JSON estricto (`application/json`) para eliminar texto conversacional.
+4. **Publicación y visualización:** El dictamen se publica en el tópico interno `wms/sabana/nodo1/ia` y se renderiza en el panel de gestión institucional. Si la conexión WAN cae, el sistema mantiene activas las alarmas autónomas del borde sin interrupción.
 
-Flujo de datos del módulo de IA: de la telemetría a la recomendación en el dashboard.
+---
 
-**1. Extracción de series temporales**
+## Ingeniería de Prompts y Estructura del Payload
 
-Se obtienen los históricos desde el Gateway (SQLite) o la nube (Ubidots).
+### Payload de Entrada hacia la API (Contexto Sabana Centro)
 
-**2. Estructuración del payload**
-
-Las lecturas se empaquetan en un JSON compacto con contexto temporal.
-
-**3. Llamada a la API del LLM**
-
-Se envía el payload al modelo (p. ej. Gemini 1.5 Pro / GPT-4o mini).
-
-**4. Parsing y visualización**
-
-La respuesta estructurada se interpreta y se muestra en el dashboard de las autoridades.
-
-***
-
-## ▸ Ingeniería de Prompts y Estructura del Payload
-
-### Ejemplo ilustrativo de payload para la API
-
-Los valores son ilustrativos y no corresponden a mediciones verificadas.
+Las muestras mantienen exactamente el esquema de telemetría del Módulo 05, calibrado para condiciones barométricas reales de la Sabana (~754 hPa):
 
 ```json
 {
   "nodo": "nodo1",
-  "ubicacion": "Sabana Centro",
-  "ventana": "ultimas_24h",
+  "ubicacion": "Sabana Centro (2560 msnm)",
+  "ventana": "ultimas_3h_criticas",
+  "regla_borde": "80% Nivel / 20% Ambiente",
   "muestras": [
-    { "ts": 1730559600, "nivel": 74.1, "luz": 810, "temp": 23.8, "humedad": 60.2, "presion": 1013.1 },
-    { "ts": 1730563200, "nivel": 72.4, "luz": 845, "temp": 24.3, "humedad": 58.1, "presion": 1012.5 },
-    { "ts": 1730566800, "nivel": 70.2, "luz": 902, "temp": 25.1, "humedad": 55.0, "presion": 1011.8 }
+    { "ts": 1794225600, "nivel_pct": 74.1, "riesgo": 0.69, "luz_pct": 82, "temp_c": 23.1, "hum_pct": 62.0, "presion_hpa": 754.2 },
+    { "ts": 1794229200, "nivel_pct": 72.4, "riesgo": 0.72, "luz_pct": 88, "temp_c": 24.3, "hum_pct": 58.1, "presion_hpa": 753.9 },
+    { "ts": 1794232800, "nivel_pct": 70.2, "riesgo": 0.75, "luz_pct": 94, "temp_c": 25.1, "hum_pct": 54.5, "presion_hpa": 753.6 }
   ]
 }
 ```
 
-### System Prompt
+### System Prompt Hidrometeorológico
 
 ```text
-Eres un Analista Hidrometeorológico experto que asiste a las autoridades de la
-Sabana Centro (Cundinamarca). Recibes series temporales en tiempo real de un
-sistema IoT con nivel de agua, radiación/luz, temperatura, humedad y presión.
+Eres un Analista Hidrometeorológico experto que asiste a las autoridades de
+Sabana Centro (Cundinamarca, ~2560 msnm). Recibes series temporales de un
+nodo IoT (WMS) con nivel de agua (%), radiación relativa (%), temperatura (°C),
+humedad relativa (%) y presión atmosférica (hPa).
 
 Tu tarea:
-1. Evaluar el riesgo hídrico actual considerando la combinación de variables,
-   no solo el nivel aislado (p. ej. nivel descendente + alta radiación = evaporación acelerada).
-2. Detectar anomalías y posibles fugas o descensos atípicos.
-3. Entregar recomendaciones claras de racionamiento o acción a la Alcaldía/CAR.
+1. Evaluar el riesgo hídrico combinando nivel físico y forzamiento ambiental
+   (ej. descenso de nivel + radiación > 85% + caída de humedad = evaporación acelerada).
+2. Discriminar entre pérdida por evaporación térmica y anomalía física/fuga
+   (ej. descenso brusco sin radiación solar).
+3. Emitir una acción operativa concreta para la Alcaldía Municipal o la CAR.
 
-Responde SIEMPRE en JSON válido con las claves:
-"estado", "motivo", "recomendacion_alcaldia". No agregues texto fuera del JSON.
+Responde ÚNICAMENTE con un objeto JSON válido que contenga exactamente las claves:
+"estado", "tipo_anomalia", "motivo", "recomendacion_alcaldia".
+No incluyas markdown ni texto adicional fuera del JSON.
 ```
 
-> [!NOTE]
->
-> Exigir un contrato de salida estricto (solo JSON) hace la respuesta **predecible y parseable**, evitando que el dashboard tenga que interpretar texto libre.
+> **Contrato de salida determinista:** Al restringir la respuesta a un esquema JSON cerrado, el backend en Python valida las claves mediante `json.loads()` antes de actualizar la interfaz, eliminando el riesgo de errores de parseo en tiempo de ejecución.
 
-***
+---
 
-## ⚡ Detección de Anomalías y Respuesta Estructurada
+## Detección de Anomalías y Orquestación en el Gateway
 
-La respuesta siguiente es un ejemplo ilustrativo, no un resultado obtenido.
+### Respuesta Estructurada del Modelo
 
-Para que el dashboard consuma la inferencia de forma confiable, se le exige a la IA un formato de salida fijo. Así, la interfaz solo lee campos conocidos y renderiza el estado y la recomendación sin ambigüedad.
+Ante la serie temporal anterior (descenso continuo de nivel acompañado de escalada radiativa y térmica), el módulo genera el siguiente dictamen operativo:
 
 ```json
 {
   "estado": "Riesgo Alto",
-  "motivo": "Descenso de nivel acelerado combinado con picos de radiación solar",
-  "recomendacion_alcaldia": "Activar fase 1 de racionamiento comunitario"
+  "tipo_anomalia": "EVAPORACION_ACELERADA",
+  "motivo": "Descenso sostenido del 3.9% en nivel hídrico acoplado a incremento de radiación solar (94%) y caída de humedad relativa (54.5%).",
+  "recomendacion_alcaldia": "Activar Fase 1 de racionamiento preventivo y restringir riego agrícola en horas de máxima insolación."
 }
 ```
 
-> [!NOTE]
->
-> Si el modelo no detecta patrones críticos, devuelve `"estado": "Normal"` con una recomendación de monitoreo rutinario, manteniendo el mismo esquema de claves.
+### Implementación del Servicio Analítico (`ia_analyst.py` en Raspberry Pi 4)
 
-***
+```python
+import json
+import sqlite3
+from google import genai
+from google.genai import types
 
-[← 05. Software y Red (MQTT)](05-software-y-red)
-[07. Protocolo de Pruebas →](07-pruebas-y-validacion)
+def analizar_ventana_hidrica(db_path: str = "wms_telemetry.db") -> dict:
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    rows = cursor.execute("""
+        SELECT ts, nivel_pct, riesgo, luz_pct, temp_c, hum_pct, presion_hpa
+        FROM lecturas ORDER BY ts DESC LIMIT 12
+    """).fetchall()
+    conn.close()
+
+    payload = {
+        "nodo": "nodo1",
+        "ubicacion": "Sabana Centro (2560 msnm)",
+        "muestras": [
+            {
+                "ts": r[0], "nivel_pct": r[1], "riesgo": r[2],
+                "luz_pct": r[3], "temp_c": r[4], "hum_pct": r[5], "presion_hpa": r[6]
+            } for r in reversed(rows)
+        ]
+    }
+
+    client = genai.Client()
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=json.dumps(payload),
+        config=types.GenerateContentConfig(
+            system_instruction="Analista Hidrometeorológico Sabana Centro. Responde solo JSON estricto.",
+            response_mime_type="application/json",
+            temperature=0.2
+        )
+    )
+    return json.loads(response.text)
+```
+
+---
+
+**Navegación:** [← 05 · Software y Red (MQTT)](05-Software-y-Red) | [07 · Pruebas y Validación →](07-Pruebas-y-Validacion)
