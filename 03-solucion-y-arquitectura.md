@@ -159,8 +159,13 @@ Los pesos internos del bloque ambiental no son arbitrarios. Se derivaron de un a
 
 **Fuente de datos.** Serie diaria histórica de NASA POWER para las coordenadas de Chía (`Lat 4.86, Lon -74.06`, elevación reportada `2 476 m s. n. m.`) durante el mes de agosto entre 2000 y 2025 ($n = 806$ días).
 
-**Modelo físico base.** Con esos 806 días se calculó la evapotranspiración de referencia $ET_0$ diaria en mm/día con la ecuación estándar FAO-56 Penman-Monteith.
+**Modelo físico base.** Con esos 806 días se calculó la evapotranspiración de referencia $ET_0$ diaria en mm/día con la ecuación estándar FAO-56 Penman-Monteith:
 
+$$
+ET_0 = \frac{0.408\\,\Delta\\,(R_n - G) + \gamma\\,\frac{900}{T + 273}\\,u_2\\,(e_s - e_a)}{\Delta + \gamma\\,(1 + 0.34\\,u_2)}
+$$
+
+Donde $\Delta$ es la pendiente de la curva de presión de vapor, $R_n$ la radiación neta, $G$ el flujo de calor del suelo, $\gamma$ la constante psicrométrica, $T$ la temperatura media del aire, $u_2$ la velocidad del viento a 2 m, $e_s$ la presión de vapor de saturación y $e_a$ la presión de vapor actual.
 **Cálculo de variación típica local ($IQR$).** Para no usar umbrales arbitrarios de otra ciudad, se calculó el rango intercuartílico ($IQR = Q_{75} - Q_{25}$) de cada variable en Chía durante agosto.
 
 **Análisis de sensibilidad perturbada ($\Delta ET_0$).** Se perturbó una variable a la vez en $\pm IQR$ sobre los 806 días, manteniendo las demás fijas, y se midió cuánto cambiaba en promedio la $ET_0$:
@@ -209,7 +214,7 @@ $$
 **Índice ambiental final (escala 0–100 %):**
 
 $$
-\text{Indice\_Ambiental} = 100 \times (0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{seco}} + 0.0021 \cdot F_{\text{pres}})
+\text{Indice Ambiental} = 100 \times (0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{seco}} + 0.0021 \cdot F_{\text{pres}})
 $$
 
 ### 6.3 Prioridad de nivel y dos cortes de firmware
@@ -219,7 +224,7 @@ El proyecto evolucionó entre dos arquitecturas de decisión que conviene distin
 | Característica | Corte 1 (firmware `.ino` adjunto) | Corte 2/3 (diseño de fusión 80/20) |
 | :--- | :--- | :--- |
 | **Evaluación del nivel (`HC-SR04`)** | Prioridad booleana: si `Dist ≥ 15.0 cm` (histéresis `0.5 cm`, rearme en `14.5 cm`) → `ESTADO_ROJO` | Continuo 0–100 %: $R_{\text{nivel}} = 100 \cdot (Dist - 5.0)/(15.0 - 5.0)$; pondera el 80 % |
-| **Evaluación del ambiente** | Si el nivel no es crítico y `indiceEvaporacion ≥ 70 %` → `ESTADO_AMARILLO` (amarillo/naranja, sin buzzer) | Pondera el 20 % restante: $\text{Riesgo} = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot \text{Indice\_Ambiental}$; alarma en ≥ 70 %, histéresis en 65 % |
+| **Evaluación del ambiente** | Si el nivel no es crítico y `indiceEvaporacion ≥ 70 %` → `ESTADO_AMARILLO` (amarillo/naranja, sin buzzer) | Pondera el 20 % restante: $\text{Riesgo} = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot \text{Indice Ambiental}$; alarma en ≥ 70 %, histéresis en 65 % |
 | **Justificación del 80/20** | No aplica (jerarquía directa: nivel crítico mata a alerta ambiental) | Criterio de diseño ingenieril: la cantidad real de agua pesa 4:1 frente a la demanda evaporativa del aire |
 
 La regla operativa del firmware combina el bloque ambiental con el nivel del tanque en la proporción 80/20: 80 % nivel y 20 % ambiente. El detalle de la implementación se desarrolla en [05 · Software y Red](05-software-y-red).
