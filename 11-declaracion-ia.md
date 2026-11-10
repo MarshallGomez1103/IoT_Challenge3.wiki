@@ -22,6 +22,8 @@ El equipo de trabajo adoptó un protocolo estricto de gobernanza ética para la 
 | Herramienta | Proveedor | Versión / Modelo | Integrantes que la consultaron | Uso principal en el proyecto |
 | :--- | :--- | :--- | :--- | :--- |
 | **Google Gemini** | Google DeepMind | Gemini 2.5 Flash / Pro | Elioth Gomez · David Sastre | Estructuración de esquemas de respuesta JSON estricta para el gateway, scripts de persistencia SQLite y depuración de tópicos MQTT. |
+| **OpenAI Codex / ChatGPT** | OpenAI | Codex / GPT-4o | David Sastre · Elioth Gomez | Asistencia en consulta de fragmentos de código, orientación algorítmica y depuración de sintaxis en diversas tareas de firmware y red. |
+| **Claude Code** | Anthropic | Claude Code / Sonnet 3.7 | Elioth Gomez · David Sastre | Orientación técnica interactiva en terminal, consultas de integración entre servicios y optimización de scripts del gateway. |
 | **Claude** | Anthropic | Claude 3.5 Sonnet / 3.7 | Andrés Suárez · Elioth Gomez | Revisión de sintaxis en rutinas no bloqueantes con `millis()`, ecuaciones KaTeX en Markdown y análisis de sensibilidad FAO-56. |
 | **Antigravity CLI** | Google | Antigravity AI Engine | Andrés Suárez | Estandarización de la wiki técnica en GitHub, generación de diagramas Mermaid y renderizado Three.js del gemelo digital. |
 
@@ -31,65 +33,26 @@ El equipo de trabajo adoptó un protocolo estricto de gobernanza ética para la 
 
 | Integrante del Equipo | Rol Principal | ¿Usó IA? | Alcance de la Asistencia | Módulos Impactados |
 | :--- | :--- | :---: | :--- | :--- |
-| **David Jasub Sastre Arias** | Líder de Proyecto · Arquitectura y Cloud | Sí | Consulta de buenas prácticas para conexión MQTT sobre TLS hacia Ubidots y formateo de tablas de arquitectura. | [01](01-contexto-y-requisitos), [03](03-solucion-y-arquitectura), [05](05-software-y-red) |
-| **Elioth Thomas Gomez Morales** | Hardware, Firmware, Gateway e IA | Sí | Optimización de temporizadores no bloqueantes en ESP32 C++, configuración de demonios `systemd` en Linux y manejo de SQLite *Store-and-Forward*. | [04](04-hardware), [05](05-software-y-red), [06](06-modulo-ia), [07](07-pruebas-y-validacion) |
-| **Andrés Felipe Suárez Banoy** | Liderazgo de Documentación, Diagramación y Asistencia | Sí | Normalización tipográfica KaTeX, estructuración de diagramas Mermaid (secuencia, flujo y bloques), modelado Three.js y balance de costos BOM. | [02](02-equipo-y-roles), [03](03-solucion-y-arquitectura), [08](08-resultados-y-analisis), [09](09-modelo-de-negocio), [10](10-conclusiones), [12](12-anexos) |
+| **David Jasub Sastre Arias** | Líder de Proyecto · Arquitectura y Cloud | Sí | Consulta de código con OpenAI Codex y Claude Code, orientación en conexión MQTT sobre TLS hacia Ubidots y depuración de arquitectura de red. | [01](01-contexto-y-requisitos), [03](03-solucion-y-arquitectura), [05](05-software-y-red) |
+| **Elioth Thomas Gomez Morales** | Hardware, Firmware, Gateway e IA | Sí | Uso de OpenAI Codex y Claude Code para consulta de código y optimización de algoritmos en C++ (ESP32), configuración de demonios `systemd`, orquestación de la API de Google Gemini y persistencia SQLite. | [04](04-hardware), [05](05-software-y-red), [06](06-modulo-ia), [07](07-pruebas-y-validacion) |
+| **Andrés Felipe Suárez Banoy** | Liderazgo de Documentación, Diagramación y Asistencia | Sí | Normalización tipográfica KaTeX, estructuración de diagramas Mermaid (secuencia, flujo y bloques), modelado Three.js y balance de costos BOM con asistencia de Claude y Antigravity. | [02](02-equipo-y-roles), [03](03-solucion-y-arquitectura), [08](08-resultados-y-analisis), [09](09-modelo-de-negocio), [10](10-conclusiones), [12](12-anexos) |
 
 ---
 
-## 4. Registro de prompts, respuestas y aplicación técnica
+## 4. Registro y repositorio de prompts (`prompts_ai/`)
 
-A continuación se registran los cuatro casos de interacción más representativos con las herramientas de IA, detallando la instrucción formulada, la salida recibida y su aplicación en la solución final:
+Para asegurar la máxima reproducibilidad y trazabilidad académica, todas las transcripciones textuales, instrucciones y consultas técnicas enviadas a los asistentes de IA se encuentran versionadas en el repositorio principal del proyecto, bajo el directorio dedicado:
 
-### Caso 1 · Esquema JSON para Gemini 2.5 Flash en el gateway
-* **Herramienta:** Google Gemini  
-* **Fecha:** 28 de octubre de 2026  
-* **Consultado por:** Elioth Thomas Gomez  
-* **Prompt exacto formulado:**  
-  > *"Necesito un script en Python con google-genai para llamar a gemini-2.5-flash enviando un resumen de 24 horas de telemetría de agua y clima. El modelo DEBE responder obligatoriamente en JSON estricto sin saludos ni texto introductorio, con las llaves: nivel_riesgo_sugerido, diagnostico, anomalia_detectada (booleano) y acciones_recomendadas (lista). ¿Cómo se configura el schema con Pydantic o el cliente moderno?"*
-* **Respuesta de la IA (síntesis):**  
-  Explicó la configuración de `generation_config` utilizando el parámetro `response_mime_type="application/json"` y la definición de la clase esquemática con `typing.TypedDict` o clases de Pydantic para garantizar que el modelo no emita texto conversacional.
-* **Aplicación verificada en el proyecto:**  
-  Se integró en el script `gateway_bridge.py` en la Raspberry Pi 5 ([06 · Módulo de IA](06-modulo-ia)), logrando un 100 % de éxito en el parseo automático de los diagnósticos.
+👉 **[Explorar repositorio de prompts en GitHub (`/prompts_ai/`)](https://github.com/MarshallGomez1103/IoT_Challenge3/tree/main/prompts_ai)**
 
----
+### Resumen de artefactos de auditoría de prompts registrados
 
-### Caso 2 · Ecuación de evaporación FAO-56 Penman-Monteith y sensibilidades
-* **Herramienta:** Claude 3.5 Sonnet  
-* **Fecha:** 2 de noviembre de 2026  
-* **Consultado por:** Andrés Felipe Suárez  
-* **Prompt exacto formulado:**  
-  > *"Tenemos un tanque de agua en Chía, Cundinamarca (altitud 2560 msnm, presión 75 kPa, temp media 14 °C). Queremos fundamentar el factor climático del riesgo hídrico basándonos en la ecuación FAO-56 Penman-Monteith. ¿Cómo se descomponen los términos de radiación neta frente al término aerodinámico (déficit de presión de vapor y viento) para justificar los pesos relativos de los sensores (LDR, DHT11, BMP180)?"*
-* **Respuesta de la IA (síntesis):**  
-  Proporcionó el desglose analítico de la ecuación FAO-56, calculando la pendiente de la curva de saturación $\Delta \approx 0.104\text{ kPa/°C}$ y la constante psicrométrica $\gamma \approx 0.050\text{ kPa/°C}$, demostrando que el término de radiación representa más del 70 % de la evapotranspiración potencial en la Sabana Centro.
-* **Aplicación verificada en el proyecto:**  
-  Permitió justificar con rigor científico los factores de ponderación ambiental ($74.74\%$ solar, $14.79\%$ temperatura, $10.26\%$ sequedad) sustentados en NASA POWER en [03 · Solución y Arquitectura](03-solucion-y-arquitectura).
-
----
-
-### Caso 3 · Histéresis anti-rebote no bloqueante en firmware ESP32
-* **Herramienta:** Claude 3.7  
-* **Fecha:** 30 de octubre de 2026  
-* **Consultado por:** Elioth Thomas Gomez  
-* **Prompt exacto formulado:**  
-  > *"En un ESP32 en C++ para Arduino IDE, el sensor ultrasónico HC-SR04 oscila cerca de los 15 cm por el oleaje del agua. Escribe una función de histéresis no bloqueante con millis() que pase a estado crítico si la distancia es >= 15.0 cm, pero solo regrese a normal si baja de 14.5 cm, aplicando además un promedio móvil de 5 muestras."*
-* **Respuesta de la IA (síntesis):**  
-  Suministró la estructura de función con buffer circular de 5 elementos e histéresis diferencial mediante variables de umbral estáticas.
-* **Aplicación verificada en el proyecto:**  
-  Se adaptó e incorporó en el firmware oficial [`ESP32_Sensores.ino`](file:///home/a_dres17/Documentos/IoT/ESP32_Sensores.ino) en la rutina `actualizarNivelCritico()`, verificada en el ensayo QA-01 ([04 · Hardware](04-hardware)).
-
----
-
-### Caso 4 · Adaptación de escena y sombras en Three.js para el gemelo digital
-* **Herramienta:** Antigravity AI Engine  
-* **Fecha:** 5 de noviembre de 2026  
-* **Consultado por:** Andrés Felipe Suárez  
-* **Prompt exacto formulado:**  
-  > *"¿Cómo configuro un visor interactivo en Three.js embebible en un solo archivo HTML que muestre un reservorio de agua cilíndrico translúcido, un flotador animado según el nivel, sombras suaves con DirectionalLight y controles de órbita OrbitControls sin dependencias pesadas de bundler?"*
-* **Respuesta de la IA (síntesis):**  
-  Proveyó la plantilla modular basada en importación vía CDN (ES Modules de Three.js y OrbitControls), configurando `renderer.shadowMap.enabled = true` y materiales `MeshPhysicalMaterial` con transmisión para emular el agua.
-* **Aplicación verificada en el proyecto:**  
-  Base del gemelo digital 3D desplegado en GitHub Pages y enlazado en [04 · Hardware y Esquemáticos](04-hardware) y [12 · Anexos](12-anexos).
+| Archivo en Repositorio | Herramienta | Integrante | Propósito y Consulta Técnica | Módulo Aplicado |
+| :--- | :--- | :--- | :--- | :--- |
+| [`prompts_ai/01_esquema_gemini_json.md`](https://github.com/MarshallGomez1103/IoT_Challenge3/blob/main/prompts_ai/01_esquema_gemini_json.md) | Google Gemini 2.5 Flash | Elioth Thomas Gomez | Generación de esquema JSON forzado y tipado estricto para el gateway perimetral sin texto conversacional. | [06 · Módulo de IA](06-modulo-ia) |
+| [`prompts_ai/02_fao56_penman_monteith.md`](https://github.com/MarshallGomez1103/IoT_Challenge3/blob/main/prompts_ai/02_fao56_penman_monteith.md) | Anthropic Claude 3.5 | Andrés Felipe Suárez | Análisis de sensibilidad agroclimática FAO-56 Penman-Monteith con datos de 25 años de NASA POWER Chía. | [03 · Solución](03-solucion-y-arquitectura) / [08 · Resultados](08-resultados-y-analisis) |
+| [`prompts_ai/03_histeresis_esp32.md`](https://github.com/MarshallGomez1103/IoT_Challenge3/blob/main/prompts_ai/03_histeresis_esp32.md) | OpenAI Codex / Claude Code | Elioth Gomez · David Sastre | Implementación de máquina de estados con histéresis anti-rebote ($0.5\text{ cm}$) y promedio móvil en C++. | [04 · Hardware](04-hardware) / [05 · Software](05-software-y-red) |
+| [`prompts_ai/04_threejs_gemelo_digital.md`](https://github.com/MarshallGomez1103/IoT_Challenge3/blob/main/prompts_ai/04_threejs_gemelo_digital.md) | Antigravity AI Engine | Andrés Felipe Suárez | Configuración de escena WebGL, sombreado fotométrico y controles de órbita Three.js para el gemelo digital 3D. | [04 · Hardware](04-hardware) / [12 · Anexos](12-anexos) |
 
 ---
 
@@ -119,17 +82,18 @@ flowchart LR
 
 ---
 
-## 6. Declaración jurada de autoría y originalidad
+## 6. Declaración jurada de autoría y transparencia
 
-Los integrantes del equipo suscriben formalmente la presente declaración de autoría y transparencia:
+Declaramos formalmente bajo gravedad de juramento académico que el diseño conceptual, la arquitectura del sistema, la programación del firmware y los scripts del gateway, el montaje del hardware físico y la redacción de la presente wiki técnica representan el trabajo original de los autores.
 
-> *"Declaramos bajo gravedad de juramento académico que el diseño conceptual, la arquitectura del sistema, la programación del firmware y los scripts del gateway, el montaje del hardware físico y la redacción de la presente wiki técnica representan el trabajo original de los autores. Las herramientas de Inteligencia Artificial declaradas en este documento fueron empleadas exclusivamente como apoyo en tareas de optimización de sintaxis, traducción técnica y formateo documental. Todas las respuestas generadas por dichas herramientas fueron revisadas, contrastadas empíricamente y validadas por los miembros del equipo antes de su adopción definitiva en el proyecto WMS."*
+Reconocemos y declaramos de manera transparente que durante el proceso de desarrollo se utilizaron herramientas de Inteligencia Artificial generativa (Google Gemini, OpenAI Codex, Claude Code, Anthropic Claude y Antigravity), las cuales operaron en todo momento bajo la estricta orientación, supervisión y criterio técnico de nuestro trabajo. Dichas herramientas fueron empleadas exclusivamente como apoyo en la optimización de tareas repetitivas, consulta de sintaxis de código, traducción técnica y formateo de artefactos documentales. Todas las respuestas, algoritmos y sugerencias generadas fueron rigurosamente analizadas, contrastadas empíricamente y validadas por los integrantes del equipo antes de su adopción definitiva en el proyecto WMS.
 
-| Integrante del Proyecto | Rol en el Proyecto | Firma Digital de Aceptación | Fecha |
-| :--- | :--- | :---: | :---: |
-| **David Jasub Sastre Arias** | Líder de Proyecto · Arquitectura y Cloud | *Aprobado y suscrito digitalmente* | Noviembre de 2026 |
-| **Elioth Thomas Gomez Morales** | Hardware, Firmware, Gateway e IA | *Aprobado y suscrito digitalmente* | Noviembre de 2026 |
-| **Andrés Felipe Suárez Banoy** | Liderazgo de Documentación y Diagramación | *Aprobado y suscrito digitalmente* | Noviembre de 2026 |
+**Autores del proyecto WMS:**
+* **David Jasub Sastre Arias** — Líder de Proyecto · Arquitectura General y Telemetría Cloud
+* **Elioth Thomas Gomez Morales** — Ingeniero de Hardware, Firmware, Gateway Perimetral e IA
+* **Andrés Felipe Suárez Banoy** — Jefe de Documentación, Diagramación Técnica y Gemelo Digital 3D
+
+*Facultad de Ingeniería · Universidad de La Sabana · Noviembre de 2026*
 
 ---
 **Navegación:** [← 10 · Conclusiones y Retos](10-conclusiones) · [Inicio](Home) · [12 · Anexos y Referencias →](12-anexos)
