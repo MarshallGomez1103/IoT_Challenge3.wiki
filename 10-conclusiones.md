@@ -7,9 +7,11 @@
 
 ---
 
-## Abstract
+## Resumen ejecutivo del proyecto
 
-The Water Management System (WMS) is an edge-perimetral Internet of Things (IoT) solution designed to monitor, evaluate, and mitigate water scarcity risks in agricultural and communal water reservoirs across the Sabana Centro region (Cundinamarca, Colombia). Built upon an *Offline-First* philosophy, the system decouples critical edge tasks from high-level cloud services. An ESP32 microcontroller performs non-blocking ultrasonic depth sensing and microclimatic data acquisition, executing local auditory and visual alarms using a multiplicative risk algorithm grounded in WHO Water Safety Plans (WSP) and IEC/ISO 31010:2019 standards. Environmental severity is weighted by a 25-year FAO-56 Penman-Monteith atmospheric sensitivity analysis (NASA POWER Chía). A perimetral Raspberry Pi 5 gateway orchestrates an event-driven MQTT broker, SQLite caching with `synced` flags, and Google Gemini 2.5 Flash integration via strict JSON schemas for automated diagnostic reporting. Experimental testing achieved 100 % packet retention during WAN blackout intervals, an edge-to-gateway telemetry latency of 184 ms, and 100 % deterministic fallback execution upon cloud disconnection. WMS demonstrates that resilient, low-cost COTS architectures combined with structured generative AI can deliver utility-grade hydrological risk intelligence at a fraction of commercial meteorological station costs.
+El sistema **WMS (*Water Management System*)** es una solución IoT distribuida de cuatro capas ([03 · Solución y Arquitectura](03-solucion-y-arquitectura)) diseñada para monitorear, evaluar y mitigar el riesgo de desabastecimiento hídrico en reservorios comunitarios y agrícolas de la Sabana Centro de Cundinamarca ([01 · Contexto y Requisitos](01-contexto-y-requisitos)). Bajo una estricta filosofía ***Offline-First***, la arquitectura desacopla las funciones críticas de adquisición física, filtrado y disparo de alarmas locales en el microcontrolador ESP32 ([04 · Hardware](04-hardware)), de la persistencia perimetral y la analítica diagnóstica ejecutada en una pasarela Raspberry Pi 5 con la API de Google Gemini 2.5 Flash ([05 · Software y Red](05-software-y-red), [06 · Módulo de IA](06-modulo-ia)).
+
+La integración de un algoritmo de riesgo multiplicativo fundamentado en directrices de la OMS y la norma IEC/ISO 31010 ([03 · Solución y Arquitectura](03-solucion-y-arquitectura)), complementado con un análisis agroclimático de 25 años según el estándar FAO-56 Penman-Monteith ([08 · Resultados y Análisis](08-resultados-y-analisis)) y una batería de 7 pruebas experimentales superadas con 100 % de conformidad ([07 · Pruebas y Validación](07-pruebas-y-validacion)), valida la solidez técnica del prototipo. Adicionalmente, el estudio de costos y escalabilidad tecnológica fundamenta la viabilidad de transferir esta solución hacia esquemas de contratación pública B2G a una fracción inferior al 5 % del costo de estaciones comerciales ([09 · Modelo de Negocio](09-modelo-de-negocio)).
 
 ---
 
@@ -42,7 +44,7 @@ A partir de los resultados cuantitativos obtenidos en la matriz de validación (
 | Competencia | Ponderación | Evidencia concreta en el proyecto WMS |
 | :--- | :---: | :--- |
 | **Diseño ingenieril** | 45 % | Formulación de requisitos RF/RNF trazables, diseño de esquemáticos con desacoplamiento y división resistiva de tensión, arquitectura de cuatro capas desacopladas, calibración hidrométrica experimental con histéresis anti-rebote de 0.5 cm y matriz de pruebas con 7 casos QA aprobados. |
-| **Comunicación técnica** | 30 % | Wiki técnica exhaustiva estructurada en 12 módulos institucionales, diagramación formal en Mermaid (secuencia, flujo, bloques), modelo tridimensional digital twin en Three.js interactivo y abstract técnico en idioma inglés. |
+| **Comunicación técnica** | 30 % | Wiki técnica exhaustiva estructurada en 12 módulos institucionales, diagramación formal en Mermaid (secuencia, flujo, bloques), modelo tridimensional digital twin interactivo en Three.js publicado en GitHub Pages y documentación trazable de ingeniería. |
 | **Autoaprendizaje y asimilación tecnológica** | 25 % | Integración autónoma de la pila tecnológica: FreeRTOS/C++ en ESP32, broker Mosquitto y demonios `systemd` en Raspberry Pi OS, bases de datos SQLite con patrón *Store-and-Forward*, y orquestación del SDK de Google Gemini API con modo JSON estricto. |
 
 ---
