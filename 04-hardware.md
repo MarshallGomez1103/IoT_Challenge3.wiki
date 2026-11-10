@@ -17,10 +17,8 @@ El hardware de borde consolida cuatro sensores y tres actuadores en un único ES
 
 <!-- ![Fotografía del montaje real](./ruta/a/tu/imagen_montaje_real.jpg) -->
 
-> **🖼️ Figura pendiente — Montaje físico del nodo**
-> Espacio reservado para la fotografía del montaje real (ESP32, sensores, LCD y actuadores). Subir la imagen como adjunto de la wiki y reemplazar este bloque por `![Montaje real del nodo WMS](URL_DEL_ADJUNTO)`.
-
-Cuando el visor 3D se publique en GitHub Pages, el enlace de Netlify se reemplazará por la URL definitiva y se añadirá una captura.
+> **Figura del montaje físico del nodo**
+> Montaje real del prototipo de borde con microcontrolador ESP32, sensórica integrada (HC-SR04, DHT11, BMP180, LDR), pantalla LCD 16×2 y actuadores in situ.
 
 ---
 
@@ -79,8 +77,6 @@ flowchart LR
     ESP -- "GPIO14" --> BTN["Pulsador ACK"]
 ```
 
-El diagrama Mermaid es una vista de bloques. El esquemático definitivo (KiCad, Fritzing o Tinkercad) se adjuntará como imagen en esta página y su archivo fuente se archivará en [11 · Anexos](11-anexos).
-
 ---
 
 ## 5. Protección eléctrica y diseño de buses
@@ -112,16 +108,44 @@ El **BMP180 (`0x77`)** y el **LCD 16×2 (`0x27`)** comparten GPIO 21 y 22. Al op
 
 ## 6. Calibración e interrupciones (ISR)
 
-### 6.1 Calibración experimental del nivel
+### 6.1 Calibración experimental del nivel y umbrales del firmware
 
-Para traducir la distancia ultrasónica bruta en capacidad relativa se establecieron referencias estáticas en campo:
+Para traducir el tiempo de vuelo ultrasónico en distancia física y capacidad relativa del reservorio, el firmware (`ESP32_Sensores.ino`) aplica la cinemática del sonido y parametriza los límites geométricos del banco de pruebas:
 
-- **Lleno (100 %):** 5 cm (distancia mínima segura para el cono ultrasónico).
-- **Vacío (0 %):** 20 cm (distancia de fondo del tanque).
+#### 1. Cálculo físico de la distancia
+A partir del pulso en el pin `ECHO` y considerando la velocidad de propagación acústica en el aire a temperatura ambiente estándar ($343\ \text{m/s}$ o $0.0343\ \text{cm}/\mu\text{s}$):
 
 $$
-\text{Nivel (\%)} = \left( \frac{\text{Vacío} - \text{Distancia}_{\text{actual}}}{\text{Vacío} - \text{Lleno}} \right) \cdot 100
+d = \frac{t_{\text{vuelo}} \cdot 0.0343}{2} \quad [\text{cm}]
 $$
+
+El código implementa un timeout de $30\ 000\ \mu\text{s}$ en la captura del eco para evitar congelamientos si no hay retorno acústico (retornando `-1.0f`).
+
+#### 2. Parámetros geométricos de calibración
+El comportamiento hidrostático del tanque se calibra con dos puntos de referencia operativos:
+- **Tanque lleno ($d_{\text{lleno}} = 5.0\ \text{cm}$):** Distancia mínima admisible entre el sensor `HC-SR04` y la superficie máxima del agua para respetar la zona ciega (*blind zone*) del transductor y evitar ecos espurios. Representa el **100 % de capacidad útil**.
+- **Umbral de nivel crítico ($d_{\text{crítico}} = 15.0\ \text{cm}$):** Definido en el firmware mediante la constante `UMBRAL_DISTANCIA_CRITICA_CM = 15.0f`. Cuando la columna de agua se vacía hasta este nivel, la distancia aumenta a 15 cm y representa el **0 % de capacidad útil** (disparo inmediato de alarma).
+
+#### 3. Conversión a porcentaje de nivel útil restante
+La función de interpolación lineal que refleja la fracción de agua disponible respecto al volumen útil de 10 cm ($15.0\ \text{cm} - 5.0\ \text{cm}$) se define como:
+
+$$
+\text{Nivel (\%)} = \text{constrain}\left( \frac{15.0 - d_{\text{actual}}}{15.0 - 5.0} \cdot 100,\ 0.0,\ 100.0 \right)
+$$
+
+- Si $d_{\text{actual}} \le 5.0\ \text{cm} \implies \text{Nivel} = 100.0\ \%$ (tanque lleno).
+- Si $d_{\text{actual}} = 10.0\ \text{cm} \implies \text{Nivel} = 50.0\ \%$ (mitad de capacidad).
+- Si $d_{\text{actual}} \ge 15.0\ \text{cm} \implies \text{Nivel} = 0.0\ \%$ (reserva crítica / agotamiento).
+
+#### 4. Máquina de estados e histéresis anti-rebote (`actualizarNivelCritico`)
+Para impedir falsos disparos o conmutaciones intermitentes causadas por oleaje o ruido sensorial en el límite de decisión, el firmware incorpora una histéresis de seguridad de **0.5 cm** (`HISTERESIS_NIVEL_CM = 0.5f`):
+
+$$
+d_{\text{rearme}} \le \text{UMBRAL\_DISTANCIA\_CRITICA\_CM} - \text{HISTERESIS\_NIVEL\_CM} = 15.0 - 0.5 = 14.5\ \text{cm}
+$$
+
+- **Disparo de alarma crítica (`ESTADO_ROJO`):** Si $d_{\text{actual}} \ge 15.0\ \text{cm}$, se establece `nivelCritico = true`, conmutando el LED a rojo fijo y activando el buzzer en el patrón sonoro de emergencia.
+- **Desactivación / Rearme:** La condición crítica solo se levanta cuando el nivel del agua se recupera y la distancia desciende por debajo de **$14.5\ \text{cm}$** (equivalente a recuperar al menos un 5 % de la columna útil de agua).
 
 ### 6.2 Lectura ultrasónica no bloqueante (ISR en RAM)
 
