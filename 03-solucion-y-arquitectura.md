@@ -26,8 +26,7 @@ WMS reparte la carga entre cuatro capas cooperativas, desde la adquisición sens
 
 *Diagrama de componentes y flujo bidireccional de telemetría y control:*
 
-![Diagrama de Arquitectura WMS](https://github.com/user-attachments/assets/2c81f822-8a69-4e78-967a-256a412ee3fb)
-
+![Diagrama de Arquitectura WMS](https://github.com/user-attachments/assets/3be1ab1f-d885-46de-b236-e4b8c0865fe8)
 *Imagen generada con asistencia de inteligencia artificial (Gemini AI).*
 
 1. **Percepción y borde (ESP32):** adquisición sensorial (`HC-SR04`, `DHT11`, `BMP180`, `LDR`), interfaz local (LCD, buzzer, LED), lógica de fusión y servidor web sobre **WLAN local**.
