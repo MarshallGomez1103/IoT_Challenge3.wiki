@@ -3,207 +3,216 @@
 ![Módulo 05/11](https://img.shields.io/badge/Módulo%20Wiki-05%2F11-0ea5e9?style=for-the-badge)
 ![Dominio: Software y Red](https://img.shields.io/badge/Dominio-Software%20y%20Red-6366f1?style=for-the-badge)
 
-**Propósito:** documentar el firmware del ESP32, los diagramas UML de la solución y de cada módulo, el contrato MQTT, la persistencia SQLite del gateway y la integración con Ubidots.
-
-> **📍 Ubicación en la guía:** Enunciado §2 *Desarrollo teórico modular → UML de la solución y de cada módulo software*.
+**Propósito:** documentar la arquitectura de software del nodo de borde y del gateway: planificador cooperativo no bloqueante del ESP32, máquina de estados finitos, contrato y diccionario jerárquico MQTT, persistencia relacional SQLite y lazo de control bidireccional con Ubidots.
 
 ---
 
 ## 1. Stack y organización del software
 
-| Capa | Tecnología | Responsabilidad |
+| Capa | Entorno y librerías | Responsabilidad técnica |
 | :--- | :--- | :--- |
-| **Borde** | Arduino Core for ESP32 (C++), `PubSubClient`, `WiFi.h`, `WebServer.h`, `Adafruit_BMP085`, `DHT`, `LiquidCrystal_I2C` | Adquisición, fusión, alarma y tablero local |
-| **Gateway** | Python 3, `paho-mqtt`, `sqlite3`, `systemd` | Broker, persistencia y *store-and-forward* |
-| **Nube** | Ubidots (MQTT/TLS) | Históricos, dashboards y ACK remoto |
-| **IA** | Python + `google-genai` | Predicción, anomalías y recomendación |
+| **Borde (ESP32)** | Arduino C++, `PubSubClient`, `WiFi.h`, `Adafruit_BMP085`, `DHT.h`, `LiquidCrystal_I2C`, `Wire.h` | Muestreo concurrente por `millis()`, filtrado digital, evaluación de umbrales, visualización LCD y telemetría MQTT. |
+| **Gateway (RPi 5)** | Python 3, `paho-mqtt`, `sqlite3`, `systemd` | Broker Mosquitto local, persistencia *Offline-First* en SQLite y puente de retransmisión hacia la nube. |
+| **Nube (Ubidots)** | Ubidots IoT Cloud (MQTT/TLS) | Almacenamiento histórico global, cuadros de mando interactivos y emisión de órdenes remotas (ACK). |
+| **Analítica e IA** | Python 3 + Google Gemini API | Ingesta de históricos de 24 horas para diagnóstico predictivo y detección de anomalías hídricas. |
 
-> **📝 TODO — Estructura de repositorio**
-> Publicar el código con esta organización y enlazarlo desde 11:
-> ```
-> /firmware/esp32_wms/        # sketch Arduino
-> /gateway/bridge_mqtt.py     # suscriptor + SQLite + Ubidots
-> /gateway/ia_analyst.py      # módulo de IA
-> /gateway/systemd/           # unidades de servicio
-> /docs/                      # esquemáticos y cuaderno
-> ```
+### Estructura modular del repositorio
+
+```
+/firmware/esp32_wms/
+├── ESP32_Sensores.ino        # Firmware de borde: superloop no bloqueante y máquina de estados
+├── config.h                  # Calibración de distancias, cuartiles de Chía y pines
+/gateway/
+├── bridge_mqtt.py            # Suscriptor Mosquitto + Persistencia SQLite + Worker Ubidots
+├── ia_analyst.py             # Agregador de telemetría y cliente Google Gemini API
+├── schema.sql                # DDL de la base de datos relacional local
+└── systemd/
+    └── wms-bridge.service    # Unidad de arranque demonizada en Linux
+/docs/                        # Diagramas UML, esquemáticos y gemelo digital 3D
+```
 
 ---
 
-## 2. UML de la solución
+## 2. Arquitectura de software y diagramas de comportamiento
 
-### 2.1 Casos de uso
+### 2.1 Máquina de estados de alarmas (borde autónomo)
 
-```mermaid
-flowchart LR
-    Autoridad(["👤 Operador / Entidad CAR"])
-    ESP32(["⚡ Nodo borde ESP32"])
-    Ubidots(["☁️ Ubidots Cloud"])
-
-    subgraph Sistema_WMS["Sistema de Monitoreo Hídrico (WMS)"]
-        UC1["Monitorear nivel y riesgo en tiempo real"]
-        UC2["Recibir alerta acústica/lumínica in situ"]
-        UC3["Silenciar alarma localmente (botón / HTTP)"]
-        UC4["Silenciar alarma remotamente (MQTT ACK)"]
-        UC5["Consultar históricos y soporte IA"]
-    end
-
-    Autoridad --> UC1
-    Autoridad --> UC2
-    Autoridad --> UC3
-    Autoridad --> UC4
-    Autoridad --> UC5
-    UC1 -.-> ESP32
-    UC1 -.-> Ubidots
-    UC3 --> ESP32
-    UC4 --> Ubidots
-```
-
-### 2.2 Máquina de estados de alarmas (borde autónomo)
+El nodo evalúa continuamente las variables hidrometeorológicas gobernado por una máquina de estados determinista con histéresis anti-rebote:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> NORMAL
-    NORMAL --> PREVENTIVA : Riesgo >= 70%
-    PREVENTIVA --> NORMAL : Riesgo < 65% (histéresis)
-    PREVENTIVA --> CRITICA : Riesgo > 85%
-    NORMAL --> CRITICA : Riesgo > 85%
-    CRITICA --> SILENCIADA : Botón GPIO14 / HTTP / MQTT ACK
-    SILENCIADA --> NORMAL : Riesgo < 65% (rearme automático)
-    NORMAL --> DEGRADADA : Lectura climática == NaN
-    DEGRADADA --> NORMAL : Sensor climático recuperado
+    [*] --> ESTADO_NORMAL
+    ESTADO_NORMAL --> ESTADO_AMARILLO : Indice Ambiental >= 70%
+    ESTADO_AMARILLO --> ESTADO_NORMAL : Indice Ambiental < 65% (histéresis)
+    ESTADO_NORMAL --> ESTADO_ROJO : Distancia >= 15.0 cm (Nivel crítico)
+    ESTADO_AMARILLO --> ESTADO_ROJO : Distancia >= 15.0 cm (Prioridad física)
+    ESTADO_ROJO --> ESTADO_SILENCIADO : Botón GPIO14 / MQTT ACK ("1")
+    ESTADO_SILENCIADO --> ESTADO_NORMAL : Distancia <= 14.5 cm (Rearme de nivel)
+    ESTADO_ROJO --> ESTADO_NORMAL : Distancia <= 14.5 cm (Recuperación)
+    ESTADO_NORMAL --> ESTADO_DEGRADADO : DHT o BMP desconectado (NaN)
+    ESTADO_DEGRADADO --> ESTADO_NORMAL : Sensores climáticos recuperados
 ```
 
-### 2.3 Secuencia MQTT (telemetría y lazo ACK)
+* **Estado Normal (`ESTADO_NORMAL`):** Distancia segura ($< 15.0\ \text{cm}$) e índice ambiental normal ($< 70\ \%$). LED en verde y buzzer inactivo.
+* **Estado Amarillo / Preventivo (`ESTADO_AMARILLO`):** Demanda evaporativa atmosférica severa ($F_{\text{clima}} \ge 70\ \%$) pero con reserva de agua suficiente. El LED parpadea en patrón amarillo/naranja cada 350 ms; el buzzer permanece apagado para evitar alertas sonoras innecesarias.
+* **Estado Rojo / Crítico (`ESTADO_ROJO`):** Nivel de agua en cota crítica ($d \ge 15.0\ \text{cm}$, capacidad útil agotada). Tiene máxima prioridad sobre las condiciones ambientales; conmuta el LED a rojo fijo y activa el buzzer en pulsos de 140 ms.
+* **Estado Silenciado (`ESTADO_SILENCIADO`):** Tras recibir confirmación de reconocimiento (ACK local por pulsador `GPIO 14` o remoto vía MQTT), se silencia el buzzer pero el LED rojo permanece activo como testigo físico de alerta hasta que el tanque supere el nivel de rearme ($d \le 14.5\ \text{cm}$).
+* **Estado Degradado (`ESTADO_DEGRADADO`):** Ante la falla de lectura de un transductor ambiental (`NaN`), el nodo no se reinicia; marca bandera de advertencia sensorial en la telemetría y sostiene la protección ultrasónica de nivel.
+
+---
+
+### 2.2 Secuencia de telemetría y lazo ACK bidireccional
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S as Sensores + ISR
-    participant E as ESP32 (borde)
-    participant M as Mosquitto (RPi 5)
+    participant S as Sensores (Ultrasonido / Clima)
+    participant E as ESP32 (Firmware Borde)
+    participant M as Mosquitto (Gateway RPi 5)
     participant B as Bridge Python + SQLite
     participant U as Ubidots Cloud
 
-    loop Ciclo no bloqueante millis()
-        S->>E: Nivel (ISR) + DHT11 / BMP180 / LDR
-        E->>E: Fusión 80/20 + evaluación de umbrales
+    loop Planificador cooperativo millis()
+        S->>E: Adquisición periódica (250 ms / 2000 ms)
+        E->>E: Fusión multiplicativa IEC/ISO 31010 + FAO-56
         E->>M: PUBLISH wms/sabana/nodo1/telemetria (JSON)
-        M->>B: Entrega local (QoS 0)
+        M->>B: Entrega local por socket TCP 1883
         B->>B: INSERT INTO lecturas (synced=0)
         alt Conectividad WAN activa
-            B->>U: Reenvío MQTT/TLS
+            B->>U: Forward telemetría MQTT/TLS
             B->>B: UPDATE lecturas SET synced=1
-        else Corte de Internet (Offline-First)
-            B->>B: Retención en cola local SQLite
+        else Intermitencia de red (Offline-First)
+            B->>B: Retención en cola SQLite local
         end
     end
 
-    Note over U,E: Lazo de control bidireccional (silenciado remoto)
+    Note over U,E: Lazo de control remoto bidireccional (ACK)
     U->>M: PUBLISH wms/sabana/nodo1/alarmas/ack ("1")
-    M->>E: Notificación inmediata al suscriptor
-    E->>E: Apaga buzzer (mantiene LED rojo activo)
+    M->>E: Entrega inmediata al suscriptor de borde
+    E->>E: Silencia buzzer (mantiene LED rojo de advertencia)
     E->>M: PUBLISH wms/sabana/nodo1/alarmas/estado (ACK OK)
-```
-
-### 2.4 Diagrama de módulos software
-
-```mermaid
-classDiagram
-    class Adquisicion {
-        +leerISR()
-        +leerDHT11()
-        +leerBMP180()
-        +leerLDR()
-        +distancia_cm
-    }
-    class Fusion {
-        +calcularNivel()
-        +calcularETP()
-        +indiceRiesgo()
-    }
-    class Alarmas {
-        +evaluar()
-        +silenciar()
-        +estado
-    }
-    class ServidorWeb {
-        +handleClient()
-        +POST_actuator_ack()
-    }
-    class ClienteMQTT {
-        +publicarTelemetria()
-        +suscribirACK()
-        +reconectar()
-    }
-    class Gateway {
-        +persistir()
-        +sincronizar()
-        +publicarIA()
-    }
-
-    Adquisicion --> Fusion
-    Fusion --> Alarmas
-    Alarmas --> ServidorWeb
-    Alarmas --> ClienteMQTT
-    ClienteMQTT --> Gateway
 ```
 
 ---
 
-## 3. Firmware del nodo de borde (ESP32)
+### 2.3 Diagrama de módulos de software
 
-### 3.1 Superloop concurrente no bloqueante
+```mermaid
+classDiagram
+    class ModuloAdquisicion {
+        +medirDistancia() float
+        +leerADCPromedio() int
+        +leerDHT() void
+        +leerPresionBMP() float
+    }
+    class ModuloCalculo {
+        +convertirLuzAPorcentaje(adc) float
+        +calcularIndiceEvaporacionRelativo() float
+        +calcularRiesgoMultiplicativo() float
+    }
+    class ModuloControlAlarmas {
+        +actualizarNivelCritico() void
+        +actualizarEstadoFusion() void
+        +actualizarActuadores() void
+        +procesarACK() void
+    }
+    class InterfazUsuario {
+        +revisarBoton() void
+        +mostrarPantalla() void
+        +imprimirLineaFija() void
+    }
+    class ComunicacionMQTT {
+        +publicarTelemetria() void
+        +callbackMensajeACK() void
+        +mantenerConexion() void
+    }
+    class GatewaySQLite {
+        +persistirLectura() void
+        +sincronizarUbidots() void
+        +orquestarGeminiIA() void
+    }
 
-El firmware prohíbe `delay()` y `pulseIn()`. La captura ultrasónica se ejecuta por interrupción hardware (`IRAM_ATTR`, flanco `CHANGE`, `micros()`), mientras el bucle principal planifica cada subsistema con ventanas de `millis()`:
+    ModuloAdquisicion --> ModuloCalculo
+    ModuloCalculo --> ModuloControlAlarmas
+    ModuloControlAlarmas --> InterfazUsuario
+    ModuloControlAlarmas --> ComunicacionMQTT
+    ComunicacionMQTT --> GatewaySQLite
+```
+
+---
+
+## 3. Firmware del nodo de borde (`ESP32_Sensores.ino`)
+
+### 3.1 Planificador cooperativo concurrente (Superloop con `millis()`)
+
+Para garantizar la integridad de las comunicaciones de red y la interfaz de usuario, el firmware descarta cualquier llamada bloqueante (`delay()`, `pulseIn()` sin timeout). La temporización se gestiona mediante marcas temporales diferenciales:
 
 ```cpp
 void loop() {
   unsigned long ahora = millis();
 
-  // 1. Adquisición periódica de sensores y fusión 80/20 (no bloqueante)
-  if (ahora - tUltimaLectura >= INTERVALO_LECTURA) {
-    tUltimaLectura = ahora;
-    leerSensores();          // DHT11, BMP180, LDR + distancia desde ISR volatile
-    calcularFusion();        // índice de riesgo 80% nivel / 20% ambiente
-    actualizarAlarmas();     // máquina de estados (70% / 85% / histéresis 65%)
+  // 1. Muestreo de alta frecuencia (250 ms): Nivel ultrasónico, BMP180 y luz LDR
+  if (ahora - ultimaLecturaSensores >= INTERVALO_SENSORES_MS) {
+    ultimaLecturaSensores = ahora;
+    distanciaActual = medirDistancia();
+    presionActual = bmp.readPressure() / 100.0f;
+    adcLuz = leerADCPromedio();
+    float luzSinFiltrar = convertirLuzAPorcentaje(adcLuz);
+    if (!luzInicializada) {
+      luzPct = luzSinFiltrar;
+      luzInicializada = true;
+    } else {
+      luzPct = luzPct + FACTOR_SUAVIZADO_LUZ * (luzSinFiltrar - luzPct);
+    }
+    actualizarNivelCritico();
   }
 
-  // 2. Atención del servidor web local (redundancia in situ sobre WLAN)
-  servidorWeb.handleClient();
-
-  // 3. Cliente MQTT (reconexión asíncrona + publicación + escucha ACK)
-  if (!mqtt.connected()) {
-    reconectarMQTTNoBloqueante(ahora);
+  // 2. Muestreo de baja frecuencia (2000 ms): DHT11 e índice de evaporación
+  if (ahora - ultimaLecturaDHT >= INTERVALO_DHT_MS) {
+    ultimaLecturaDHT = ahora;
+    humedad = dht.readHumidity();
+    temperatura = dht.readTemperature();
+    dhtValido = !isnan(humedad) && !isnan(temperatura);
+    indiceEvaporacion = calcularIndiceEvaporacionRelativo();
+    imprimirLecturasSerie();
   }
-  mqtt.loop();               // procesa wms/sabana/nodo1/alarmas/ack
 
-  if (ahora - tUltimoEnvio >= INTERVALO_MQTT) {
-    tUltimoEnvio = ahora;
-    publicarTelemetria();    // publica JSON en wms/sabana/nodo1/telemetria
+  // 3. Evaluación de estados de riesgo y control de actuadores (continuo)
+  actualizarEstadoFusion();
+  actualizarActuadores();
+  revisarBoton();
+
+  // 4. Refresco de pantalla LCD 16x2 (200 ms)
+  if (ahora - ultimaActualizacionLCD >= INTERVALO_LCD_MS) {
+    ultimaActualizacionLCD = ahora;
+    mostrarPantalla();
   }
+
+  // 5. Gestión del cliente MQTT (procesamiento de tramas y escucha de ACK)
+  clienteMQTT.loop();
 }
 ```
 
-### 3.2 Módulos internos y tolerancia a fallos
+### 3.2 Temporización y tratamiento digital de señales
 
-- **Adquisición e ISR (`HC-SR04` + ambientales):** la interrupción mide `ECHO` con timeout de seguridad de 35 ms; los sensores ambientales se leen periódicamente sin frenar la red.
-- **Degradación controlada (`ESTADO_DEGRADADA`):** si `DHT11` o el bus I²C devuelven `NaN`, el nodo **no se reinicia**; reporta `"sensor_ok": false` y mantiene la vigilancia del nivel ultrasónico.
-- **Servidor web local (`HTTP Basic Auth`):** expone el dashboard (`192.168.4.1` o IP LAN) y el endpoint protegido `POST /actuator/ack`.
-
-### 3.3 Endpoints del tablero local
-
-| Método | Ruta | Función | Protección |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/` | Dashboard con variables y estado de alarma | Basic Auth |
-| `GET` | `/api/telemetria` | JSON con la última lectura | Basic Auth |
-| `POST` | `/actuator/ack` | Silencia el buzzer | Basic Auth |
+* **Filtrado exponencial de luz (`FACTOR_SUAVIZADO_LUZ = 0.15f`):** Atenúa variaciones lumínicas repentinas (sombras transitorias o paso de nubes) aplicando un filtro paso-bajas recursivo sobre un promedio de 20 muestras analógicas.
+* **Timeout ultrasónico estricto (30 000 µs):** La función `medirDistancia()` acota el tiempo máximo de espera a 30 ms. Si la superficie se encuentra fuera de rango o el eco se disipa, retorna `-1.0f` sin congelar el flujo de ejecución.
+* **Anti-rebote por software (`BLOQUEO_BOTON_MS = 250UL`):** Garantiza que la interacción mecánica sobre el pulsador físico de ACK (`GPIO 14`) se registre una única vez por pulsación.
+* **Carrusel alfanumérico rotativo (`NUM_PANTALLAS = 4`):** Multiplexa las variables en la pantalla LCD 16×2 en cuatro vistas sin bloquear el procesador:
+  1. Distancia de nivel y presión barométrica.
+  2. Temperatura ambiente y humedad relativa.
+  3. Porcentaje de luz relativa e índice de evaporación calculado.
+  4. Estado general de alarma y condición del buzzer.
 
 ---
 
-## 4. Gateway local (Raspberry Pi 5)
+## 4. Gateway local perimetral (Raspberry Pi 5)
 
-La Raspberry Pi ejecuta el broker **Mosquitto** (TCP `1883` en LAN) y un servicio demonizado en **Python (`paho-mqtt` + `sqlite3`)** con estrategia *Offline-First* (*store-and-forward*).
+El gateway corre bajo Raspberry Pi OS de 64 bits ejecutando dos procesos esenciales:
+1. **Broker Mosquitto:** Servicio en segundo plano escuchando en el puerto TCP `1883` con control de acceso por tópicos.
+2. **Servicio demonizado `wms-bridge.service`:** Demonio Python que gestiona la persistencia local y la retransmisión tolerante a desconexiones (*Offline-First*).
+
+### 4.1 Esquema de base de datos relacional (SQLite)
 
 ```sql
 CREATE TABLE IF NOT EXISTS lecturas (
@@ -212,7 +221,7 @@ CREATE TABLE IF NOT EXISTS lecturas (
     dist_cm REAL NOT NULL,
     nivel_pct REAL NOT NULL,
     riesgo REAL NOT NULL,
-    luz_pct INTEGER,
+    luz_pct REAL,
     temp_c REAL,
     hum_pct REAL,
     presion_hpa REAL,
@@ -220,95 +229,103 @@ CREATE TABLE IF NOT EXISTS lecturas (
     ts INTEGER NOT NULL,
     synced INTEGER DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_lecturas_ts ON lecturas(ts);
+CREATE INDEX IF NOT EXISTS idx_lecturas_synced ON lecturas(synced);
 ```
 
-1. **Persistencia inmediata:** cada trama del ESP32 se escribe con `synced = 0`.
-2. **Sincronización WAN:** al haber Internet, el *worker* envía los pendientes a Ubidots vía MQTT/TLS y los marca `synced = 1`.
-3. **Puente de retorno:** suscribe las órdenes de Ubidots y las reinyecta en el broker local para que el ESP32 ejecute el silenciado.
+### 4.2 Servicio en systemd (`/etc/systemd/system/wms-bridge.service`)
 
-> **📝 TODO — Operación del gateway**
-> Añadir: unidad `systemd` (`wms-bridge.service`), ruta de la base (`/var/lib/wms/wms_telemetry.db`), política de rotación y logs.
+```ini
+[Unit]
+Description=WMS Gateway MQTT SQLite Bridge and Cloud Forwarder
+After=network.target mosquitto.service
+Requires=mosquitto.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/wms_gateway
+ExecStart=/usr/bin/python3 /home/pi/wms_gateway/bridge_mqtt.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+* **Estrategia Store-and-Forward:** Cada lectura se almacena de inmediato en `/var/lib/wms/wms_telemetry.db` con `synced = 0`. Un hilo trabajador evalúa periódicamente la conexión a Internet; cuando la WAN está disponible, remite los registros en lotes hacia Ubidots y actualiza su estado a `synced = 1`.
 
 ---
 
 ## 5. Diccionario oficial de tópicos MQTT
 
-| Tópico | Dirección (ESP32) | QoS | Propósito |
-| :--- | :--- | :---: | :--- |
-| `wms/sabana/nodo1/telemetria` | **Publish** | `0` | Variables físicas, índice de riesgo y estado |
-| `wms/sabana/nodo1/alarmas/estado` | **Publish** | `1` | Transición de alarma y confirmación de ACK |
-| `wms/sabana/nodo1/alarmas/ack` | **Subscribe** | `1` | Orden remota (`"1"`) para silenciar el buzzer |
-| `wms/sabana/nodo1/ia` | **Publish** (gateway) | `1` | Dictamen del módulo de IA |
-
-> **📌 Regla de consistencia:** este diccionario es la **fuente única de verdad**. Cualquier página que mencione un tópico debe usar exactamente estos nombres. El antiguo `wms/cmd/actuator/ack` queda descartado.
+| Tópico | Dirección (ESP32) | QoS | Retain | Contenido y Propósito |
+| :--- | :--- | :---: | :---: | :--- |
+| `wms/sabana/nodo1/telemetria` | **Publish** | `0` | No | Trama JSON con las lecturas sensoriales, índice de riesgo y estado. |
+| `wms/sabana/nodo1/alarmas/estado` | **Publish** | `1` | Sí | Notificación de cambio de estado de alarma y confirmación de ACK. |
+| `wms/sabana/nodo1/alarmas/ack` | **Subscribe** | `1` | No | Comando de silenciado remoto (`"1"`) emitido desde Ubidots. |
+| `wms/sabana/nodo1/ia` | **Publish** (Gateway) | `1` | Sí | Dictamen estructurado y pronóstico emitido por Google Gemini. |
 
 ---
 
 ## 6. Estructura del payload de telemetría (JSON)
 
-Trama plana optimizada para bajo ancho de banda y calibrada para Sabana Centro (~2 560 msnm):
+Trama plana optimizada para enlaces de ancho de banda restringido:
 
 ```json
 {
   "nodo": "nodo1",
   "dist_cm": 8.9,
-  "nivel_pct": 74.0,
-  "riesgo": 0.74,
-  "luz_pct": 88,
-  "temp_c": 22.2,
-  "hum_pct": 66.0,
-  "presion_hpa": 754.2,
-  "estado": "PREVENTIVA",
+  "nivel_pct": 61.0,
+  "riesgo": 0.58,
+  "luz_pct": 78.4,
+  "temp_c": 19.8,
+  "hum_pct": 64.2,
+  "presion_hpa": 756.8,
+  "estado": "NORMAL",
   "sensor_ok": true,
   "ts": 1794235200
 }
 ```
 
-| Campo | Unidad | Rango | Nota |
-| :--- | :--- | :--- | :--- |
-| `nivel_pct` | % | 0–100 | Calibración 5–20 cm |
-| `riesgo` | adimensional | 0.0–1.0 | **No es porcentaje**: 0.74 equivale a 74 % |
-| `luz_pct` | % | 0–100 | Proxy de radiación (LDR) |
-| `temp_c` | °C | 0–50 | DHT11 |
-| `hum_pct` | % | 20–90 | DHT11 |
-| `presion_hpa` | hPa | 300–1100 | BMP180 |
-| `ts` | s (epoch) | — | UTC |
-
-> **📌 Regla de unidades:** los umbrales se expresan en porcentaje (70 %, 85 %, 65 %) y el campo `riesgo` en escala 0–1. La conversión es `riesgo × 100`.
-
----
-
-## 7. Dashboards y control bidireccional
-
-| Capa | Acceso y protocolo | Capacidades |
-| :--- | :--- | :--- |
-| **Dashboard local (WLAN)** | Navegador en red local · HTTP Basic Auth | Telemetría en tiempo real, estado de sensores y `/actuator/ack` |
-| **Dashboard global (Ubidots)** | Plataforma cloud · MQTT/TLS | Históricos multivariables, alertas institucionales y switch remoto |
-
-> **Protocolo de reconocimiento (ACK):** ante una **Alarma Tipo 1** (riesgo > 85 %), el silenciado mediante el pulsador (`GPIO 14`), el dashboard local o la publicación de `"1"` en `wms/sabana/nodo1/alarmas/ack` desactiva **solo el buzzer**, manteniendo el **LED rojo** hasta que el nivel baje de la histéresis (< 65 %).
+| Campo | Unidad | Rango | Descripción técnica |
+| :--- | :--- | :---: | :--- |
+| `dist_cm` | cm | 2.0 – 400.0 | Distancia física medida por el sensor ultrasónico `HC-SR04`. |
+| `nivel_pct` | % | 0.0 – 100.0 | Capacidad útil del reservorio calibrada entre 5.0 cm (100 %) y 15.0 cm (0 %). |
+| `riesgo` | adimensional | 0.0 – 1.0 | Índice de riesgo compuesto [IEC/ISO 31010 + FAO-56](03-solucion-y-arquitectura). |
+| `luz_pct` | % | 0.0 – 100.0 | Exposición de radiación relativa (LDR con filtro exponencial). |
+| `temp_c` | °C | 0.0 – 50.0 | Temperatura del aire medida por el sensor `DHT11`. |
+| `hum_pct` | % | 20.0 – 90.0 | Humedad relativa del aire medida por el sensor `DHT11`. |
+| `presion_hpa` | hPa | 300.0 – 1100.0 | Presión barométrica absoluta medida por el sensor `BMP180`. |
+| `estado` | enum | `NORMAL` / `AMARILLO` / `ROJO` | Estado activo en la máquina de estados del nodo. |
+| `sensor_ok` | booleano | `true` / `false` | Validez e integridad de los datos sensoriales. |
+| `ts` | s (epoch) | entero positivo | Marca de tiempo UTC provista por el gateway perimetral. |
 
 ---
 
-## 8. Seguridad y buenas prácticas
+## 7. Control bidireccional y protocolo de silenciado (ACK)
 
-| Control | Implementación |
+El lazo de confirmación remota resuelve la necesidad de silenciar el zumbador acústico en campo sin requerir desplazamiento físico del personal técnico:
+
+1. **Condición de disparo:** El nodo ingresa a `ESTADO_ROJO` cuando el nivel de agua alcanza la distancia crítica ($15.0\ \text{cm}$).
+2. **Emisión de la orden:** El operador institucional activa el switch de control en el dashboard de Ubidots, el cual publica la carga `"1"` en el tópico `wms/sabana/nodo1/alarmas/ack`.
+3. **Ejecución perimetral:** El gateway enruta el mensaje MQTT hacia el ESP32 a través de Mosquitto.
+4. **Respuesta del firmware:** La función de retrollamada MQTT del ESP32 desactiva la señal PWM del buzzer (`digitalWrite(PIN_BUZZER, HIGH)` en lógica negativa), preserva el encendido del LED rojo y publica `"ACK_CONFIRMADO"` en `wms/sabana/nodo1/alarmas/estado`.
+5. **Restablecimiento:** El indicador lumínico rojo se mantiene activo hasta que el nivel de agua supere la histéresis de seguridad ($d \le 14.5\ \text{cm}$).
+
+---
+
+## 8. Seguridad y buenas prácticas operativas
+
+| Dominio | Directriz implementada |
 | :--- | :--- |
-| **Autenticación local** | `HTTP Basic Auth` en el ESP32 |
-| **Broker** | `allow_anonymous false`, ACL por usuario y tópico |
-| **Secretos** | Variables de entorno; nunca en el repositorio |
-| **Nube** | Token de Ubidots con permisos mínimos (RBAC) |
-| **TLS** | Solo en el gateway (el ESP32 no hace TLS) |
-| **Actualizaciones** | Versionado SemVer y *changelog* |
-
----
-
-## ✅ Checklist de cierre
-
-- [ ] Los cuatro tópicos coinciden literalmente con 03, 07 y 08.
-- [ ] El campo `riesgo` está documentado como 0–1 en todo el proyecto.
-- [ ] El código del gateway está publicado y enlazado en 11.
-- [ ] Las unidades `systemd` están documentadas.
-- [ ] El diagrama de módulos refleja el código real.
+| **Control de Acceso en Broker** | Mosquitto configurado con directiva `allow_anonymous false` y archivo de contraseñas cifrado con `mosquitto_passwd`. Listas de control de acceso (ACL) restringidas por prefijo `wms/sabana/nodo1/#`. |
+| **Aislamiento Criptográfico TLS** | El cifrado TLS 1.3 con certificados de Ubidots se confina al gateway (Raspberry Pi 5). El ESP32 opera en red local protegida (WPA2-PSK), evitando sobrecarga de memoria flash y caídas de pila TLS. |
+| **Gestión de Credenciales** | Tokens de Ubidots y claves API de Google Gemini inyectadas exclusivamente como variables de entorno del sistema operativo (`EnvironmentFile` en systemd), nunca expuestas en el código fuente. |
+| **Tolerancia a Caídas de Red** | Cola persistente *store-and-forward* en SQLite con índices optimizados sobre marcas de tiempo y bandera de sincronización. |
 
 ---
 **Navegación:** [← 04 · Hardware y Esquemáticos](04-hardware) · [Inicio](Home) · [06 · Módulo de IA →](06-modulo-ia)
