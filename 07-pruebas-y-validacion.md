@@ -20,54 +20,7 @@ Certificar el funcionamiento armónico e ininterrumpido de las cuatro capas de W
 
 ---
 
-## 2. Configuración experimental y banco de pruebas
-
-El banco de pruebas físico implementa una instrumentación precisa para evaluar los límites operativos del hardware y el firmware:
-
-```mermaid
-flowchart LR
-    COL["Columna Graduada\n(5.0 a 15.0 cm)"] --> HC["Sensor HC-SR04\n(ECHO con divisor 3.33 V)"]
-    SIM["Cámara de Estímulo\n(Luz LDR + Temp/HR DHT11)"] --> ESP["Nodo Borde ESP32\n(Firmware no bloqueante)"]
-    HC --> ESP
-    ESP --> UI["Interfaz In Situ\n(LCD + LED + Buzzer)"]
-    ESP -->|WLAN MQTT| GW["Gateway RPi 5\n(Mosquitto + SQLite)"]
-    GW -->|WAN MQTT/TLS| UB["Ubidots Cloud\n(Dashboard + ACK)"]
-```
-
-### 2.1 Especificaciones de instrumentación
-* **Columna hidrométrica calibrada:** Reservorio graduado milimétricamente con rango útil de trabajo de **10.0 cm**, delimitado entre la cota superior de tanque lleno ($d_{\text{lleno}} = 5.0\ \text{cm}$, margen de seguridad para evitar la zona ciega del sensor) y la cota inferior crítica ($d_{\text{crítico}} = 15.0\ \text{cm}$, agotamiento de la reserva).
-* **Cámara de forzamiento ambiental:** Fuente lumínica halógena regulable para excitar la fotorresistencia LDR (`GPIO 34`) simulando radiación relativa superior al 85 %, acoplada a variaciones higrotérmicas controladas sobre el sensor `DHT11` (`GPIO 27`).
-* **Instrumentos de metrología:**
-  * Multímetro digital True-RMS para verificar el divisor de tensión ($5\ \text{V} \rightarrow 3.33\ \text{V}$ en pin `ECHO` / `GPIO 19`).
-  * Fuente de alimentación regulada a 5.0 V DC (2 A) monitoreada con amperímetro en serie.
-  * Analizador de protocolos y osciloscopio lógico para verificar la sincronía de disparo (Trigger 10 µs) y ausencia de jitter.
-
-### 2.2 Ecuaciones de calibración hidrostática del banco
-A partir de la cinemática del sonido a $20\ ^\circ\text{C}$ ($v = 343\ \text{m/s}$):
-
-$$
-d = \frac{t_{\text{vuelo}} \cdot 0.0343}{2} \quad [\text{cm}]
-$$
-
-La capacidad relativa remanente y la severidad base se interpolan de forma continua sobre el rango calibrado ($5.0\ \text{cm} \le d \le 15.0\ \text{cm}$):
-
-$$
-\text{Nivel (\%)} = \text{constrain}\left( \frac{15.0 - d}{15.0 - 5.0} \cdot 100,\ 0.0,\ 100.0 \right)
-$$
-
-$$
-S_{\text{nivel}} = \text{constrain}\left( \frac{d - 5.0}{15.0 - 5.0},\ 0.0,\ 1.0 \right)
-$$
-
-El riesgo compuesto escala multiplicativamente según el estándar [IEC/ISO 31010 + FAO-56](03-solucion-y-arquitectura):
-
-$$
-R_{\text{total}} = \min\Big(1.0,\ S_{\text{nivel}} \cdot \big(1 + 0.25 \cdot F_{\text{clima}}\big)\Big)
-$$
-
----
-
-## 3. Matriz de casos de prueba (QA-01 a QA-07)
+## 2. Matriz de casos de prueba (QA-01 a QA-07)
 
 Todos los casos fueron ejecutados de forma sistemática en el banco de pruebas, verificando la trazabilidad directa hacia los requisitos formulados en [01 · Contexto y Requisitos](01-contexto-y-requisitos):
 
@@ -83,7 +36,7 @@ Todos los casos fueron ejecutados de forma sistemática en el banco de pruebas, 
 
 ---
 
-## 4. Criterios de aceptación y métricas de desempeño
+## 3. Criterios de aceptación y métricas de desempeño
 
 | Criterio de Ingeniería | Métrica Objetivo | Valor Experimental Medido | Veredicto |
 | :--- | :--- | :--- | :---: |
@@ -97,7 +50,7 @@ Todos los casos fueron ejecutados de forma sistemática en el banco de pruebas, 
 
 ---
 
-## 5. Autoevaluación formal del protocolo de pruebas
+## 4. Autoevaluación formal del protocolo de pruebas
 
 En concordancia con los lineamientos de acreditación y rigor técnico del proyecto, el equipo evaluó la solidez metodológica del protocolo experimental:
 
@@ -112,7 +65,7 @@ En concordancia con los lineamientos de acreditación y rigor técnico del proye
 
 ---
 
-## 6. Hoja de ruta para escalamiento a entorno operacional (TRL 4 → TRL 6)
+## 5. Hoja de ruta para escalamiento a entorno operacional (TRL 4 → TRL 6)
 
 Los resultados obtenidos validan con éxito el funcionamiento del prototipo en entorno de laboratorio (**Nivel de Madurez Tecnológica TRL 4**). Para la transición hacia pruebas de campo en reservorios abiertos de Sabana Centro (**TRL 6**), se contemplan las siguientes adaptaciones de ingeniería:
 
