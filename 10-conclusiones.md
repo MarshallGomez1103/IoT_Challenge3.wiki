@@ -44,7 +44,7 @@ A partir de los resultados cuantitativos obtenidos en la matriz de validación (
 | Competencia | Ponderación | Evidencia concreta en el proyecto WMS |
 | :--- | :---: | :--- |
 | **Diseño ingenieril** | 45 % | Formulación de requisitos RF/RNF trazables, diseño de esquemáticos con desacoplamiento y división resistiva de tensión, arquitectura de cuatro capas desacopladas, calibración hidrométrica experimental con histéresis anti-rebote de 0.5 cm y matriz de pruebas con 7 casos QA aprobados. |
-| **Comunicación técnica** | 30 % | Wiki técnica exhaustiva estructurada en 12 módulos institucionales, diagramación formal en Mermaid (secuencia, flujo, bloques), modelo tridimensional digital twin interactivo en Three.js publicado en GitHub Pages y documentación trazable de ingeniería. |
+| **Comunicación técnica** | 30 % | Wiki técnica exhaustiva estructurada en 12 módulos institucionales, diagramación formal en Mermaid (secuencia, flujo, bloques), modelo tridimensional digital twin interactivo en Three.js desplegado en Netlify y documentación trazable de ingeniería. |
 | **Autoaprendizaje y asimilación tecnológica** | 25 % | Integración autónoma de la pila tecnológica: FreeRTOS/C++ en ESP32, broker Mosquitto y demonios `systemd` en Raspberry Pi OS, bases de datos SQLite con patrón *Store-and-Forward*, y orquestación del SDK de Google Gemini API con modo JSON estricto. |
 
 ---

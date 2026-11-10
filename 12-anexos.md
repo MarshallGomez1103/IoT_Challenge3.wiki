@@ -17,7 +17,7 @@ El código del proyecto se encuentra versionado y estructurado en el repositorio
 | **Firmware de borde (ESP32)** | Código C++ con superloop cooperativo `millis()` e ISR | `/firmware/esp32_wms/esp32_wms.ino` |
 | **Gateway local (Raspberry Pi 5)** | Demonio Python con Paho-MQTT, SQLite y Gemini API | `/gateway/bridge_mqtt.py` |
 | **Servicio de persistencia** | Unidad `systemd` para arranque autónomo en Linux | `/gateway/systemd/wms-bridge.service` |
-| **Gemelo digital 3D** | Visor tridimensional interactivo en Three.js | [GitHub Pages · WMS 3D Twin](https://marshallgomez1103.github.io/IoT_Challenge3/) |
+| **Gemelo digital 3D** | Visor tridimensional interactivo en Three.js | [Netlify · WMS 3D Twin](https://fancy-faloodeh-f69a43.netlify.app/) |
 | **Tablero de nube (Ubidots)** | Panel telemétrico con series de tiempo y actuador ACK | [Ubidots Dashboard](https://industrial.ubidots.com) |
 
 ### 1.1 Estructura del repositorio en producción
@@ -46,8 +46,7 @@ IoT_Challenge3/
 ├── docs/
 │   ├── esquematico_wms.pdf           # Esquemático eléctrico detallado
 │   ├── pinout_esp32_wms.png          # Mapa de terminales y divisores resistivos
-│   └── gemelo_digital_3d.html        # Render Three.js interactivo
-├── index.html                        # Gemelo digital publicado en GitHub Pages
+│   └── gemelo_digital_3d.html        # Respaldo local del visor Three.js
 ├── LICENSE                           # Licencia MIT (código) y CC BY-NC 4.0 (docs)
 └── README.md                         # Resumen del proyecto y guía de inicio rápido
 ```
@@ -61,7 +60,7 @@ IoT_Challenge3/
 | **Esquemático eléctrico de conexión** | Vectorial / SVG | Conexión completa de sensores, actuadores y divisores de tensión | [04 · Hardware](04-hardware) |
 | **Divisor resistivo de nivel lógico** | Esquema | Adaptación de señal Echo (5 V a 3.33 V) con $R_1=1\text{ k}\Omega$ y $R_2=2\text{ k}\Omega$ | [04 · Hardware](04-hardware) |
 | **Pinout del microcontrolador** | Tabla técnica | Asignación GPIO, funciones de periféricos y buses I²C | [04 · Hardware](04-hardware) |
-| **Gemelo digital 3D interactivo** | WebGL / Three.js | Simulación visual del nivel del reservorio con iluminación física | [Visor GitHub Pages](https://marshallgomez1103.github.io/IoT_Challenge3/) |
+| **Gemelo digital 3D interactivo** | WebGL / Three.js | Simulación visual del nivel del reservorio con iluminación física | [Visor en Netlify](https://fancy-faloodeh-f69a43.netlify.app/) |
 
 ---
 
