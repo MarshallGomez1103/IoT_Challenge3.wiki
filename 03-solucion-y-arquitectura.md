@@ -42,50 +42,53 @@ WMS reparte la carga entre cuatro capas cooperativas, desde la adquisición sens
 
 ```mermaid
 flowchart LR
-    subgraph BORDE["01 · Borde (ESP32)"]
-        S1["HC-SR04\nNivel"]
-        S2["DHT11\nT / HR"]
-        S3["BMP180\nPresión I²C"]
-        S4["LDR\nRadiación"]
-        BTN["Pulsador ACK\nGPIO14"]
-        ESP["ESP32\nISR + millis()"]
-        LCD["LCD 16x2 I²C"]
-        AL["LED RGB + Buzzer"]
-        S1 --> ESP
-        S2 --> ESP
-        S3 --> ESP
-        S4 --> ESP
-        BTN --> ESP
+    US_LOC["Usuario Local<br>(WLAN / In situ)"]
+    US_CLD["Usuario Cloud<br>(Monitoreo remoto)"]
+
+    subgraph SENS ["Sensores"]
+        direction TB
+        S1["HC-SR04<br>Nivel ultrasónico"]
+        S2["DHT11 / BMP180<br>Temp, Humedad, Presión"]
+        S3["LDR<br>Radiación solar"]
+    end
+
+    subgraph BORDE ["ESP32"]
+        direction TB
+        ESP["ESP32 SoC<br>Servidor Web y Firmware"]
+        LCD["Pantalla LCD 16x2"]
+        BUZZ["Buzzer activo"]
+        LED["LED RGB"]
         ESP --> LCD
-        ESP --> AL
+        ESP --> BUZZ
+        ESP --> LED
     end
 
-    subgraph GW["02 · Gateway (Raspberry Pi 5)"]
-        MQ["Mosquitto\n:1883"]
-        BR["Bridge Python\npaho-mqtt"]
-        DB[("SQLite\nwms_telemetry.db")]
-        MQ --> BR --> DB
+    subgraph GW ["Raspberry Pi"]
+        direction TB
+        MOSQ["Mosquitto<br>Broker MQTT"]
+        SQL[("SQLite<br>Base de datos local")]
+        MOSQ <-->|Registro y Consulta| SQL
     end
 
-    subgraph CLOUD["03 · Nube"]
-        UB["Ubidots\nMQTT/TLS"]
-        DASH["Dashboard\nglobal"]
-        UB --> DASH
+    subgraph UB_BOX ["Ubidots"]
+        UBI["Ubidots Cloud<br>Broker y Motor IoT"]
     end
 
-    subgraph IA["04 · IA"]
-        AGG["Agregador\n24 h"]
-        GEM["Gemini API"]
-        AGG --> GEM
+    subgraph DASH_BOX ["Dashboard Global (Ubidots Cloud)"]
+        DASH["Paneles, Métricas<br>y Control Remoto"]
     end
 
-    ESP -- "MQTT telemetría" --> MQ
-    BR -- "Store & Forward" --> UB
-    DB --> AGG
-    GEM -- "wms/sabana/nodo1/ia" --> MQ
-    DASH -- "ACK remoto" --> MQ
-    MQ -- "ACK" --> ESP
+    %% Flujos de interconexión
+    SENS -->|Adquisición sensorial| ESP
+    US_LOC <-->|HTTP WLAN y Observación| ESP
+    ESP -- "MQTT telemetría" --> MOSQ
+    GW -.->|"MQTT (ACK / Control)"| ESP
+    GW -- "MQTT telemetría" --> UBI
+    UBI <--> DASH_BOX
+    US_CLD <-->|Supervisión remota| DASH_BOX
 ```
+
+*Topología de hardware y flujo de datos basada en la arquitectura de borde, gateway perimetral y nube global.*
 
 ---
 
