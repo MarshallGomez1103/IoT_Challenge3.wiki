@@ -142,4 +142,4 @@ El estudio de componentes principales sobre el Embalse del Neusa y NASA POWER (3
 - [ ] Licencia definida.
 
 ---
-**Navegación:** [← 10 · Declaración de IA](10-declaracion-ia) · [Inicio](Home)
+**Navegación:** [← 10 · Declaración de IA](10-declaracion-ia) · [Inicio](Home) · [12 · Modelo de Negocio →](12-modelo-de-negocio)

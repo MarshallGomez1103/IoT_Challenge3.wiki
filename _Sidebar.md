@@ -17,6 +17,7 @@
 - [09 · Conclusiones y Retos](09-conclusiones)
 - [10 · Declaración de IA](10-declaracion-ia)
 - [11 · Anexos y Referencias](11-anexos)
+- [12 · Modelo de Negocio](12-modelo-de-negocio)
 
 ---
 

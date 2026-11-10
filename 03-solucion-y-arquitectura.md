@@ -334,7 +334,7 @@ WMS se concibe bajo un modelo **Business-to-Government (B2G)**, dirigido a alcal
 
 **Sostenibilidad:** venta/arriendo del nodo, soporte y calibración, y panel de analítica para la autoridad. El modelo debe validarse con costos reales.
 
-Para el detalle económico (costo unitario del prototipo, precio objetivo, clientes piloto y modelo de ingresos por suscripción vs. venta) se recomienda crear una página dedicada, por ejemplo `12-modelo-de-negocio.md`, manteniendo aquí el resumen B2G.
+Para el desglose económico exhaustivo, la estructura de costos (CAPEX/OPEX), el esquema de monetización B2G y la proyección financiera, consultar [12 · Modelo de Negocio](12-modelo-de-negocio).
 
 ---
 

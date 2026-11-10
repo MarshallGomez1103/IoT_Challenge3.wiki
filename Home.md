@@ -72,6 +72,7 @@ La wiki sigue el orden de los entregables del enunciado: **(1)** resumen y motiv
 | **09** | **[Conclusiones y Retos](09-conclusiones)** | §5 Conclusiones y trabajo futuro | Cierre técnico, retos, lecciones y escalabilidad. |
 | **10** | **[Declaración de IA](10-declaracion-ia)** | §2 Declaración obligatoria | Herramientas, prompts y validación humana. |
 | **11** | **[Anexos y Referencias](11-anexos)** | §5 Referencias · §6 Anexos | Código, esquemáticos, datasheets, bibliografía IEEE y glosario. |
+| **12** | **[Modelo de Negocio](12-modelo-de-negocio)** | §5 Escalabilidad y negocio | Modelo B2G, CAPEX/OPEX, Business Model Canvas y proyección Sabana Centro. |
 
 ---
 
