@@ -37,6 +37,12 @@ IoT_Challenge3/
 │   ├── fao56_penman_monteith.py      # Modelo agroclimático NASA POWER Chía
 │   └── data/
 │       └── nasa_power_chia_2000_2025.csv
+├── prompts_ai/                       # Auditoría y registro de prompts de IA
+│   ├── README.md
+│   ├── 01_esquema_gemini_json.md
+│   ├── 02_fao56_penman_monteith.md
+│   ├── 03_histeresis_esp32.md
+│   └── 04_threejs_gemelo_digital.md
 ├── docs/
 │   ├── esquematico_wms.pdf           # Esquemático eléctrico detallado
 │   ├── pinout_esp32_wms.png          # Mapa de terminales y divisores resistivos
