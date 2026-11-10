@@ -141,7 +141,7 @@ $$
 Para impedir falsos disparos o conmutaciones intermitentes causadas por oleaje o ruido sensorial en el límite de decisión, el firmware incorpora una histéresis de seguridad de **0.5 cm** (`HISTERESIS_NIVEL_CM = 0.5f`):
 
 $$
-d_{\text{rearme}} \le \text{UMBRAL\_DISTANCIA\_CRITICA\_CM} - \text{HISTERESIS\_NIVEL\_CM} = 15.0 - 0.5 = 14.5\ \text{cm}
+d_{\text{rearme}} \le d_{\text{crítico}} - \Delta d_{\text{hist}} = 15.0 - 0.5 = 14.5\ \text{cm}
 $$
 
 - **Disparo de alarma crítica (`ESTADO_ROJO`):** Si $d_{\text{actual}} \ge 15.0\ \text{cm}$, se establece `nivelCritico = true`, conmutando el LED a rojo fijo y activando el buzzer en el patrón sonoro de emergencia.
