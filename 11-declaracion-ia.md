@@ -3,7 +3,7 @@
 ![Módulo 11/12](https://img.shields.io/badge/Módulo%20Wiki-11%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Declaración de IA](https://img.shields.io/badge/Dominio-%C3%89tica%20y%20Transparencia-6366f1?style=for-the-badge)
 
-**Propósito:** formalizar la auditoría de integridad académica, ética ingenieril y transparencia en el uso de herramientas de Inteligencia Artificial (IA) generativa durante el ciclo de diseño, codificación, depuración y redacción técnica del proyecto WMS, de conformidad con las directrices del Challenge #3.
+**Propósito:** formalizar la auditoría de integridad académica, ética ingenieril y transparencia en el uso de herramientas de Inteligencia Artificial (IA) generativa durante el ciclo de diseño, codificación, depuración y redacción técnica del proyecto WMS. 
 
 ---
 
