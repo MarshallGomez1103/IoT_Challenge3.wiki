@@ -99,7 +99,7 @@ flowchart TB
     subgraph FW["Firmware ESP32 (Arduino C++)"]
         A1["Adquisición ISR\nHC-SR04"]
         A2["Lectura ambiental\nDHT11 / BMP180 / LDR"]
-        A3["Fusión multiplicativa\nISO 31000 + FAO-56"]
+        A3["Fusión multiplicativa\nIEC/ISO 31010 + FAO-56"]
         A4["Máquina de estados\nde alarmas"]
         A5["Servidor HTTP\nBasic Auth"]
         A6["Cliente MQTT\nPubSubClient"]
@@ -141,20 +141,27 @@ El almacenamiento a largo plazo (SQLite) y el ruteo TLS hacia Internet (Ubidots 
 
 ---
 
-## 6. Criterios de diseño y modelo de riesgo (ISO 31000 + FAO-56 Penman-Monteith)
+## 6. Criterios de diseño y modelo de riesgo (OMS PSA + IEC/ISO 31010 + FAO-56)
 
-### 6.1 Fundamento conceptual: por qué el riesgo se multiplica (ISO 31000)
+### 6.1 Fundamento conceptual y marco normativo internacional
 
 En las primeras etapas de análisis se evaluó un modelo aditivo lineal ($R = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot R_{\text{ambiente}}$ o esquemas $50/50$). Sin embargo, la suma lineal adolece de una inconsistencia física insalvable: **trata el estado de inventario y la tasa de pérdida como variables independientes que suman riesgo por separado.**
 
 * **El problema del falso positivo en tanque lleno:** Si el reservorio se encuentra colmado al 100 % ($R_{\text{nivel}} = 0.0$), pero se registra un mediodía despejado con alta radiación y aire seco en Chía ($R_{\text{ambiente}} = 1.0$), una suma lineal arrojaría un $20\ \%$ (o $50\ \%$) de riesgo total. Es físicamente inadmisible activar alertas de desabastecimiento cuando la reserva está intacta y colmada.
-* **El estándar internacional ISO 31000:** La norma internacional de gestión de riesgos estipula que el riesgo no se suma, sino que se compone de forma multiplicativa entre la severidad del evento base (amenaza directa) y los modificadores o agravantes del entorno:
+* **El estándar de la OMS (Planes de Seguridad del Agua - PSA):** La [Organización Mundial de la Salud (OMS / WHO)](https://www.who.int/publications/i/item/9789241562638), en su *Water Safety Plan Manual*, establece que la priorización de eventos de riesgo hídrico en sistemas de agua se formula como el producto entre la gravedad intrínseca del peligro y su frecuencia o condiciones de exposición:
 
 $$
-\text{Riesgo Total} = \text{Severidad Base} \times \text{Factor Agravante}
+\text{Riesgo Hídrico} = \text{Severidad (Gravedad)} \times \text{Exposición (Agravante)}
 $$
 
-En WMS, la **Severidad Base ($S_{\text{nivel}}$)** está gobernada por el volumen físico de agua restante, mientras que el **Factor Agravante ($F_{\text{clima}}$)** representa la demanda evaporativa de la atmósfera calculada mediante **FAO-56 Penman-Monteith**. El clima actúa como un acelerador cinético de la pérdida de agua: si hay agua de sobra, el acelerador no genera riesgo; si el nivel comienza a descender, el clima adelanta la alerta para habilitar una respuesta institucional preventiva.
+* **La norma IEC/ISO 31010 y el Análisis AMFE (FMEA):** Para el diseño de sistemas de monitoreo y hardware electrónico, la norma [IEC/ISO 31010:2019 (Técnicas de evaluación del riesgo)](https://www.iso.org/standard/72140.html) respalda el Análisis de Modo de Fallo y Efectos (**AMFE / FMEA**). En este método, el Número de Prioridad de Riesgo (NPR) se compone de forma estrictamente multiplicativa ($\text{NPR} = \text{Severidad} \times \text{Ocurrencia} \times \text{Detección}$), garantizando que las condiciones operacionales o ambientales actúen como amplificadores y no como sumandos desconectados.
+* **Marco de Riesgo Hidrometeorológico (UNDRR / BID WASH):** En la ingeniería de recursos hídricos y reducción de desastres ([UNDRR - Marco de Sendai](https://www.undrr.org/terminology/risk)), el riesgo ambiental se define mediante la ecuación canónica:
+
+$$
+\text{Riesgo} = \text{Amenaza} \times \text{Vulnerabilidad} \times \text{Exposición}
+$$
+
+Donde la **Amenaza** mapea a la **Severidad Base ($S_{\text{nivel}}$)** (disponibilidad física del agua medida por el sensor ultrasónico `HC-SR04`), y la **Exposición/Vulnerabilidad** mapea al **Factor Climático Agravante ($F_{\text{clima}}$)** (la demanda evaporativa de la atmósfera calculada con **FAO-56 Penman-Monteith**). El clima actúa como un acelerador cinético de la pérdida del recurso: si hay agua de sobra, el acelerador no genera riesgo; si el nivel desciende, el clima adelanta la alerta para habilitar una respuesta preventiva oportuna.
 
 ---
 
@@ -181,7 +188,7 @@ $$
 F_{\text{clima}} = 0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{aireSeco}} + 0.0021 \cdot F_{\text{presionBaja}}
 $$
 
-#### 3. Ecuación Maestra de Fusión Multiplicativa (ISO 31000)
+#### 3. Ecuación Maestra de Fusión Multiplicativa (IEC/ISO 31010 & OMS PSA)
 El riesgo total escala la severidad base según el forzamiento evaporativo:
 
 $$
@@ -297,7 +304,9 @@ El ACK silencia **solo el buzzer**; el LED rojo permanece encendido hasta que el
 | :--- | :--- | :--- |
 | **IEEE 29148** (ingeniería de requisitos) | Formalización de RF/RNF con identificador y criterio verificable, trazabilidad requisito → prueba → evidencia. | [01 · Contexto y Requisitos](01-contexto-y-requisitos) |
 | **IEEE 1016** (descripción de diseño de software) | Estructura de esta wiki: arquitectura, módulos, interfaces y datos. | Toda la wiki |
-| **ISO 31000** (gestión del riesgo) | Modelo multiplicativo de riesgo hídrico: severidad base por factor agravante ambiental. | Sección 6 de esta página |
+| **IEC/ISO 31010** (evaluación del riesgo / AMFE) | Modelo cuantitativo multiplicativo: severidad base del sensor escalada por factores agravantes del entorno. | Sección 6 de esta página |
+| **OMS PSA** (Planes de Seguridad del Agua) | Priorización de riesgo hídrico mediante el producto de severidad física y condiciones de exposición. | Sección 6 de esta página |
+| **UNDRR** (Marco de Sendai / Riesgo Ambiental) | Formulación canónica de riesgo hidrometeorológico: $\text{Amenaza} \times \text{Vulnerabilidad/Exposición}$. | Sección 6 de esta página |
 | **MQTT 3.1.1 (OASIS)** | Contrato de telemetría y control entre las cuatro capas; tópicos jerárquicos `wms/<zona>/<nodo>/#`. | [05 · Software y Red](05-software-y-red) |
 | **JSON (RFC 8259)** | Payload de telemetría y salida estructurada del módulo de IA. | [05](05-software-y-red) · [06](06-modulo-ia) |
 | **HTTP/1.1 + Basic Auth (RFC 7617)** | Tablero local embebido con acceso restringido. | [05 · Software y Red](05-software-y-red) |
