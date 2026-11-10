@@ -12,8 +12,8 @@
 | Perfil | Ingeniero | Rol principal | Tareas asignadas |
 | :---: | :--- | :--- | :--- |
 | <img src="https://github.com/Jasub-Sastre.png?size=100" width="80" style="border-radius:50%"> | **David Jasub Sastre Arias** | Líder de proyecto · Arquitectura y Cloud | • Define la arquitectura general de las cuatro capas.<br>• Configura la telemetría MQTT hacia Ubidots y el tablero global.<br>• Lidera la planeación, los hitos y la integración final. |
-| <img src="https://github.com/MarshallGomez1103.png?size=100" width="80" style="border-radius:50%"> | **Elioth Thomas Gomez Morales** | Ingeniero de hardware · Firmware embebido e IA | • Desarrolla el firmware ESP32 (ISR y planificador `millis()`).<br>• Integra la sensórica física (`HC-SR04`, `DHT11`, `BMP180`, `LDR`).<br>• Implementa el módulo de IA para detección de anomalías. |
-| <img src="https://github.com/andresfelipevillas10.png?size=100" width="80" style="border-radius:50%"> | **Andrés Felipe Suárez Banoy** | Ingeniero de red local · Operaciones y Gateway | • Configura Raspberry Pi, broker Mosquitto y base de datos SQLite.<br>• Asegura la operación del gateway y la estrategia *Offline-First*.<br>• Redacta, estructura y mantiene la wiki. |
+| <img src="https://github.com/MarshallGomez1103.png?size=100" width="80" style="border-radius:50%"> | **Elioth Thomas Gomez Morales** | Ingeniero de Hardware, Firmware, Gateway e IA | • Desarrolla el firmware ESP32 (ISR de captura ultrasónica y planificador `millis()`).<br>• Integra la sensórica física (`HC-SR04`, `DHT11`, `BMP180`, `LDR`) y acondicionamiento eléctrico.<br>• Configura el gateway en Raspberry Pi 5, broker Mosquitto y base de datos SQLite (*Offline-First*).<br>• Implementa el módulo de IA para predicción y detección de anomalías. |
+| <img src="https://github.com/andresfelipevillas10.png?size=100" width="80" style="border-radius:50%"> | **Andrés Felipe Suárez Banoy** | Jefe de Documentación, Diagramación y Asistencia Técnica | • Lidera la estructuración, redacción y publicación de la wiki técnica y entregables.<br>• Diseña la diagramación arquitectónica, esquemas conceptuales y el gemelo digital 3D.<br>• Asistencia técnica transversal en la integración, recopilación de evidencias y control de versiones. |
 
 ---
 
@@ -22,30 +22,31 @@
 | Fase / componente | Propietario (*Accountable*) | Soporte (*Consulted / Informed*) |
 | :--- | :--- | :--- |
 | **1. Arquitectura y nube (Ubidots / MQTT)** | David Jasub Sastre | Andrés Suárez |
-| **2. Hardware y firmware de borde (ESP32)** | Elioth Thomas Gomez | David Jasub Sastre |
-| **3. Gateway y base de datos (RPi / SQLite)** | Andrés Suárez | Elioth Thomas Gomez |
-| **4. Pruebas físicas, calibración e IA** | Elioth Thomas Gomez | Andrés Suárez |
-| **5. Documentación técnica (wiki)** | Andrés Suárez | Equipo completo |
+| **2. Hardware, sensórica y firmware de borde (ESP32)** | Elioth Thomas Gomez | David Jasub Sastre |
+| **3. Gateway local y persistencia (Raspberry Pi 5 / SQLite)** | Elioth Thomas Gomez | David Jasub Sastre |
+| **4. Inteligencia Artificial y calibración** | Elioth Thomas Gomez | David Jasub Sastre |
+| **5. Documentación técnica, diagramación y gemelo digital (Wiki)** | Andrés Suárez | Elioth Thomas Gomez |
+| **6. Asistencia técnica transversal y control de calidad** | Andrés Suárez | Equipo completo |
 
 ---
 
 ## 3. Contribuciones por módulo de la wiki
 
-Esta tabla permite verificar que **todos los integrantes aportaron** a la solución y a su documentación.
+Esta tabla permite verificar que **todos los integrantes aportaron** activamente a la solución y a su documentación técnica, destacando el liderazgo de documentación y diagramación junto con la autoría técnica especializada:
 
-| Módulo | Autor principal | Revisor | Evidencia del aporte |
+| Módulo | Autor principal | Revisor / Soporte técnico | Evidencia del aporte |
 | :--- | :--- | :--- | :--- |
-| 01 · Contexto y requisitos | David Sastre | Andrés Suárez | Redacción de RF/RNF y restricciones |
-| 02 · Equipo y roles | Andrés Suárez | Equipo | Matriz RACI y bitácora |
-| 03 · Solución y arquitectura | David Sastre | Elioth Gomez | Diagramas de bloques y modelo de negocio |
-| 04 · Hardware y esquemáticos | Elioth Gomez | Andrés Suárez | Pinout, BOM y calibración |
-| 05 · Software y red | Elioth Gomez / Andrés Suárez | David Sastre | Firmware, MQTT y SQLite |
-| 06 · Módulo de IA | Elioth Gomez | David Sastre | Pipeline y prompts |
-| 07 · Pruebas y validación | Elioth Gomez | Andrés Suárez | Matriz QA y banco de pruebas |
-| 08 · Resultados y análisis | David Sastre | Elioth Gomez | KPIs y video |
-| 09 · Conclusiones | Equipo | — | Cierre técnico |
-| 10 · Declaración de IA | Andrés Suárez | Equipo | Auditoría de herramientas |
-| 11 · Anexos y referencias | Andrés Suárez | Equipo | Código y bibliografía |
+| 01 · Contexto y requisitos | Andrés Suárez | David Sastre | Formalización de problemática regional, RF/RNF y restricciones |
+| 02 · Equipo y roles | Andrés Suárez | Equipo completo | Perfiles, matriz RACI y gobernanza de la bitácora |
+| 03 · Solución y arquitectura | David Sastre | Andrés Suárez | Arquitectura de 4 capas, diagramas de bloques y flujo de datos |
+| 04 · Hardware y esquemáticos | Andrés Suárez | Elioth Gomez | Esquemáticos, pinout, BOM y especificaciones de ensamble |
+| 05 · Software y red | Andrés Suárez | Elioth Gomez | Firmware no bloqueante, tópicos MQTT y persistencia SQLite |
+| 06 · Módulo de IA | Elioth Gomez | Andrés Suárez | Pipeline de IA, orquestación Gemini y casos de uso |
+| 07 · Pruebas y validación | Andrés Suárez | Elioth Gomez | Matriz de pruebas QA-01 a QA-06 y banco de validación |
+| 08 · Resultados y análisis | David Sastre | Andrés Suárez | Análisis de métricas, gráficas de telemetría y consolidación |
+| 09 · Conclusiones | Andrés Suárez | David Sastre | Síntesis técnica, lecciones aprendidas y trabajo futuro |
+| 10 · Declaración de IA | Andrés Suárez | Elioth Gomez | Auditoría de herramientas de IA, prompts y ética de ingeniería |
+| 11 · Anexos y referencias | Andrés Suárez | David Sastre | Integración del gemelo digital 3D, repositorios y bibliografía IEEE |
 
 ---
 
