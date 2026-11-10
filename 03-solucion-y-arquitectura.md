@@ -99,7 +99,7 @@ flowchart TB
     subgraph FW["Firmware ESP32 (Arduino C++)"]
         A1["Adquisición ISR\nHC-SR04"]
         A2["Lectura ambiental\nDHT11 / BMP180 / LDR"]
-        A3["Fusión 80/20\n+ ETP"]
+        A3["Fusión multiplicativa\nISO 31000 + FAO-56"]
         A4["Máquina de estados\nde alarmas"]
         A5["Servidor HTTP\nBasic Auth"]
         A6["Cliente MQTT\nPubSubClient"]
@@ -141,21 +141,61 @@ El almacenamiento a largo plazo (SQLite) y el ruteo TLS hacia Internet (Ubidots 
 
 ---
 
-## 6. Criterios de diseño y lógica de fusión
+## 6. Criterios de diseño y modelo de riesgo (ISO 31000 + FAO-56 Penman-Monteith)
 
-### 6.1 Índice de riesgo operativo (80/20)
+### 6.1 Fundamento conceptual: por qué el riesgo se multiplica (ISO 31000)
 
-La regla del firmware combina el estado físico del tanque con la severidad ambiental:
+En las primeras etapas de análisis se evaluó un modelo aditivo lineal ($R = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot R_{\text{ambiente}}$ o esquemas $50/50$). Sin embargo, la suma lineal adolece de una inconsistencia física insalvable: **trata el estado de inventario y la tasa de pérdida como variables independientes que suman riesgo por separado.**
+
+* **El problema del falso positivo en tanque lleno:** Si el reservorio se encuentra colmado al 100 % ($R_{\text{nivel}} = 0.0$), pero se registra un mediodía despejado con alta radiación y aire seco en Chía ($R_{\text{ambiente}} = 1.0$), una suma lineal arrojaría un $20\ \%$ (o $50\ \%$) de riesgo total. Es físicamente inadmisible activar alertas de desabastecimiento cuando la reserva está intacta y colmada.
+* **El estándar internacional ISO 31000:** La norma internacional de gestión de riesgos estipula que el riesgo no se suma, sino que se compone de forma multiplicativa entre la severidad del evento base (amenaza directa) y los modificadores o agravantes del entorno:
 
 $$
-\text{Riesgo} = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot R_{\text{ambiente}}
+\text{Riesgo Total} = \text{Severidad Base} \times \text{Factor Agravante}
 $$
 
-- $R_{\text{nivel}}$ se deriva de la calibración del sensor ultrasónico (ver [04 · Hardware](04-hardware)).
-- $R_{\text{ambiente}}$ normaliza radiación, temperatura, humedad y presión.
-- **Umbral de disparo:** 70 % · **Histéresis de rearme:** 65 % · **Alarma crítica:** > 85 %.
+En WMS, la **Severidad Base ($S_{\text{nivel}}$)** está gobernada por el volumen físico de agua restante, mientras que el **Factor Agravante ($F_{\text{clima}}$)** representa la demanda evaporativa de la atmósfera calculada mediante **FAO-56 Penman-Monteith**. El clima actúa como un acelerador cinético de la pérdida de agua: si hay agua de sobra, el acelerador no genera riesgo; si el nivel comienza a descender, el clima adelanta la alerta para habilitar una respuesta institucional preventiva.
 
-### 6.2 Derivación de los pesos del bloque ambiental (NASA POWER + FAO-56 Penman-Monteith)
+---
+
+### 6.2 Formulación matemática del modelo multiplicativo
+
+El modelo implementado opera en tres etapas deterministas:
+
+#### 1. Severidad Base del Nivel ($S_{\text{nivel}}$)
+Mapea la distancia $d$ medida por el sensor ultrasónico `HC-SR04` (en cm) a una escala adimensional $[0.0, 1.0]$:
+
+$$
+S_{\text{nivel}} = \text{constrain}\left(\frac{d - d_{\text{lleno}}}{d_{\text{vacío}} - d_{\text{lleno}}},\ 0.0,\ 1.0\right)
+$$
+
+Con los parámetros de calibración del prototipo ($d_{\text{lleno}} = 5.0\ \text{cm}$ y $d_{\text{vacío}} = 15.0\ \text{cm}$):
+- Si $d \le 5.0\ \text{cm}$ (tanque lleno): $S_{\text{nivel}} = 0.0$ (severidad nula).
+- Si $d = 10.0\ \text{cm}$ (mitad de capacidad): $S_{\text{nivel}} = 0.5$ (severidad media).
+- Si $d \ge 15.0\ \text{cm}$ (tanque vacío): $S_{\text{nivel}} = 1.0$ (severidad crítica).
+
+#### 2. Factor Climático Agravante ($F_{\text{clima}}$)
+Consolida las variables meteorológicas en un índice adimensional $[0.0, 1.0]$ ponderado al 100 % por el análisis de sensibilidad de FAO-56 Penman-Monteith:
+
+$$
+F_{\text{clima}} = 0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{aireSeco}} + 0.0021 \cdot F_{\text{presionBaja}}
+$$
+
+#### 3. Ecuación Maestra de Fusión Multiplicativa (ISO 31000)
+El riesgo total escala la severidad base según el forzamiento evaporativo:
+
+$$
+R_{\text{total}} = \min\Big(1.0,\ S_{\text{nivel}} \cdot \big(1 + \alpha \cdot F_{\text{clima}}\big)\Big)
+$$
+
+Donde $\alpha = 0.25$ representa una ganancia máxima de amplificación ambiental del $25\ \%$:
+- **Clima neutro o húmedo ($F_{\text{clima}} = 0.0$):** el multiplicador es $(1 + 0.25 \cdot 0) = 1.00$. El sistema refleja exactamente la fracción de agua faltante ($R_{\text{total}} = S_{\text{nivel}}$).
+- **Clima abrasador de sequía ($F_{\text{clima}} = 1.0$):** el multiplicador asciende a $1.25$. El riesgo se castiga un $25\ \%$ adicional debido a la acelerada tasa de evaporación.
+- **Tanque lleno ($S_{\text{nivel}} = 0.0$):** $0.0 \times 1.25 = 0.0$. **Ausencia absoluta de falsas alarmas.**
+
+---
+
+### 6.3 Derivación de los pesos del bloque ambiental (NASA POWER + FAO-56 Penman-Monteith)
 
 Los pesos internos del bloque ambiental no son arbitrarios. Se derivaron de un análisis de sensibilidad local sobre **26 años de datos diarios de NASA POWER** para **Chía, Cundinamarca** (agosto, 2000–2025), usando la evapotranspiración de referencia **FAO-56 Penman-Monteith**.
 
@@ -168,6 +208,7 @@ ET_0 = \frac{0.408\\,\Delta\\,(R_n - G) + \gamma\\,\frac{900}{T + 273}\\,u_2\\,(
 $$
 
 Donde $\Delta$ es la pendiente de la curva de presión de vapor, $R_n$ la radiación neta, $G$ el flujo de calor del suelo, $\gamma$ la constante psicrométrica, $T$ la temperatura media del aire, $u_2$ la velocidad del viento a 2 m, $e_s$ la presión de vapor de saturación y $e_a$ la presión de vapor actual.
+
 **Cálculo de variación típica local ($IQR$).** Para no usar umbrales arbitrarios de otra ciudad, se calculó el rango intercuartílico ($IQR = Q_{75} - Q_{25}$) de cada variable en Chía durante agosto.
 
 **Análisis de sensibilidad perturbada ($\Delta ET_0$).** Se perturbó una variable a la vez en $\pm IQR$ sobre los 806 días, manteniendo las demás fijas, y se midió cuánto cambiaba en promedio la $ET_0$:
@@ -178,7 +219,7 @@ $$
 
 **Normalización a suma 1.0 (100 %).** Al dividir cada sensibilidad entre la suma total de sensibilidades ($0.41098 + 0.08131 + 0.05644 + 0.00116 = 0.54989$ mm/día), nacen los pesos del firmware:
 
-| Variable en el `.ino` | Variable física (NASA POWER) | Cuartiles en Chía ($Q_{25}$ – $Q_{75}$) | Variación local ($IQR$) | Impacto medio en $ET_0$ (mm/día) | Peso final |
+| Variable en el `.ino` | Variable física (NASA POWER) | Cuartiles en Chía ($Q_{25}$ – $Q_{75}$) | Variación local ($IQR$) | Impacto medio en $ET_0$ (mm/día) | Peso relativo ($w_i$) |
 | :--- | :--- | :--- | :--- | :---: | :---: |
 | `factorLuz` (`LDR`) | Radiación solar | ADC 3500 a 600 (proxy) | $3.52\ \text{MJ/m}^2\text{/d}$ | $0.41098$ | **$0.7474$ (74.74 %)** |
 | `factorTemperatura` (`DHT11`) | Temperatura del aire | $12.38$ – $13.43\ ^\circ\text{C}$ | $1.05\ ^\circ\text{C}$ | $0.08131$ | **$0.1479$ (14.79 %)** |
@@ -213,23 +254,24 @@ $$
 \text{factorPresionBaja} = \text{constrain}\left(\frac{759.8 - P}{759.8 - 758.8},\ 0,\ 1\right)
 $$
 
-**Índice ambiental final (escala 0–100 %):**
+---
 
-$$
-\text{Indice Ambiental} = 100 \times (0.7474 \cdot F_{\text{luz}} + 0.1479 \cdot F_{\text{temp}} + 0.1026 \cdot F_{\text{seco}} + 0.0021 \cdot F_{\text{pres}})
-$$
+### 6.4 Matriz de validación operativa (5 casos de estudio)
 
-### 6.3 Prioridad de nivel y dos cortes de firmware
+Para comprobar la robustez del modelo multiplicativo frente a la histéresis y los umbrales de decisión, se presentan cinco escenarios operativos en Sabana Centro:
 
-El proyecto evolucionó entre dos arquitecturas de decisión que conviene distinguir:
+| Escenario | Distancia ($d$) | Severidad $S_{\text{nivel}}$ | Condición meteorológica | $F_{\text{clima}}$ | Multiplicador | $R_{\text{total}}$ | Estado de alarma y justificación |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
+| **1. Lleno + Calor extremo** | $5.0\ \text{cm}$ | $0.00$ | Radiación solar UV > 11, calor seco | $1.00$ | $1.25$ | **$0.0\ \%$** | **Normal (Verde).** Ausencia de falsas alarmas; la reserva está completa. |
+| **2. Mitad + Día frío** | $10.0\ \text{cm}$ | $0.50$ | Frío, lluvia, alta humedad relativa | $0.00$ | $1.00$ | **$50.0\ \%$** | **Normal (Verde).** Refleja exactamente la mitad de capacidad ($< 70\ \%$). |
+| **3. Mitad + Ola de calor** | $10.0\ \text{cm}$ | $0.50$ | Despejado, $21\ ^\circ\text{C}$, baja humedad | $1.00$ | $1.25$ | **$62.5\ \%$** | **Atención preventiva.** Riesgo amplificado por tasa de evaporación crítica. |
+| **4. Bajo + Clima moderado** | $12.0\ \text{cm}$ | $0.70$ | Día promedio de Sabana Centro | $0.50$ | $1.125$ | **$78.8\ \%$** | **Alarma Tipo 2 (Amarillo).** Cruza el umbral de disparo del $70\ \%$. |
+| **5. Crítico + Sol abrasador** | $13.5\ \text{cm}$ | $0.85$ | Radiación extrema y sequía severa | $1.00$ | $1.25$ | **$100.0\ \%$** | **Alarma Tipo 1 (Rojo + Buzzer).** Emergencia crítica ($> 85\ \%$). |
 
-| Característica | Corte 1 (firmware `.ino` adjunto) | Corte 2/3 (diseño de fusión 80/20) |
-| :--- | :--- | :--- |
-| **Evaluación del nivel (`HC-SR04`)** | Prioridad booleana: si `Dist ≥ 15.0 cm` (histéresis `0.5 cm`, rearme en `14.5 cm`) → `ESTADO_ROJO` | Continuo 0–100 %: $R_{\text{nivel}} = 100 \cdot (Dist - 5.0)/(15.0 - 5.0)$; pondera el 80 % |
-| **Evaluación del ambiente** | Si el nivel no es crítico y `indiceEvaporacion ≥ 70 %` → `ESTADO_AMARILLO` (amarillo/naranja, sin buzzer) | Pondera el 20 % restante: $\text{Riesgo} = 0.80 \cdot R_{\text{nivel}} + 0.20 \cdot \text{Indice Ambiental}$; alarma en ≥ 70 %, histéresis en 65 % |
-| **Justificación del 80/20** | No aplica (jerarquía directa: nivel crítico mata a alerta ambiental) | Criterio de diseño ingenieril: la cantidad real de agua pesa 4:1 frente a la demanda evaporativa del aire |
-
-La regla operativa del firmware combina el bloque ambiental con el nivel del tanque en la proporción 80/20: 80 % nivel y 20 % ambiente. El detalle de la implementación se desarrolla en [05 · Software y Red](05-software-y-red).
+**Umbrales de decisión e histéresis:**
+- **Alarma Tipo 2 (Preventiva):** $R_{\text{total}} \ge 70\ \%$ (LED amarillo, notificación MQTT).
+- **Alarma Tipo 1 (Crítica):** $R_{\text{total}} > 85\ \%$ (LED rojo, buzzer continuo, telemetría prioritaria).
+- **Histéresis de rearme:** $R_{\text{total}} \le 65\ \%$ (evita conmutaciones espurias del buzzer ante fluctuaciones de oleaje o ruido sensorial).
 
 ---
 
@@ -255,6 +297,7 @@ El ACK silencia **solo el buzzer**; el LED rojo permanece encendido hasta que el
 | :--- | :--- | :--- |
 | **IEEE 29148** (ingeniería de requisitos) | Formalización de RF/RNF con identificador y criterio verificable, trazabilidad requisito → prueba → evidencia. | [01 · Contexto y Requisitos](01-contexto-y-requisitos) |
 | **IEEE 1016** (descripción de diseño de software) | Estructura de esta wiki: arquitectura, módulos, interfaces y datos. | Toda la wiki |
+| **ISO 31000** (gestión del riesgo) | Modelo multiplicativo de riesgo hídrico: severidad base por factor agravante ambiental. | Sección 6 de esta página |
 | **MQTT 3.1.1 (OASIS)** | Contrato de telemetría y control entre las cuatro capas; tópicos jerárquicos `wms/<zona>/<nodo>/#`. | [05 · Software y Red](05-software-y-red) |
 | **JSON (RFC 8259)** | Payload de telemetría y salida estructurada del módulo de IA. | [05](05-software-y-red) · [06](06-modulo-ia) |
 | **HTTP/1.1 + Basic Auth (RFC 7617)** | Tablero local embebido con acceso restringido. | [05 · Software y Red](05-software-y-red) |
