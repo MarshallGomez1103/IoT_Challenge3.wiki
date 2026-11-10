@@ -64,16 +64,57 @@ IoT_Challenge3/
 
 ---
 
-## 3. Cuaderno y modelo agroclimático (FAO-56 Penman-Monteith)
+## 3. Modelo agroclimático y cálculo de sensibilidad ($\alpha$)
 
-Para fundamentar la ponderación de las variables ambientales en el cálculo de riesgo, el proyecto implementó el modelo de evapotranspiración de referencia según el estándar internacional **FAO-56 Penman-Monteith**, alimentado con 25 años de registros climáticos diarios (2000–2025) de la estación Chía (NASA POWER):
+Para fundamentar la ponderación de las variables ambientales y calibrar el parámetro de ganancia climática $\alpha$ en la ecuación de riesgo multiplicativo ($R_{\text{total}} = \min(1.0, S_{\text{nivel}} \cdot (1 + \alpha \cdot F_{\text{clima}}))$), se procesó la serie histórica de **806 días** de agosto (2000–2025) para Chía ($4.86^\circ\text{ N}$, $-74.06^\circ\text{ W}$, elevación $2\,476\text{ m s. n. m.}$) mediante el estándar internacional [FAO-56 Penman-Monteith](https://www.fao.org/land-water/resources/tools/software/eto-calculator/en) y datos de la [API de NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/).
 
-| Parámetro Agroclimático | Ecuación / Definición | Sensibilidad Derivada | Ponderación en $F_{\text{clima}}$ |
-| :--- | :--- | :---: | :---: |
-| **Radiación Solar Neta ($R_n$)** | Estimada mediante fotoresistencia LDR calibrada | $74.74\ \%$ | **$0.40$** |
-| **Temperatura Ambiental ($T$)** | Medida vía sensor DHT11 en celda abierta | $14.79\ \%$ | **$0.25$** |
-| **Déficit de Presión de Vapor ($e_s - e_a$)** | Calculado a partir de humedad relativa (DHT11) | $10.26\ \%$ | **$0.25$** |
-| **Presión Atmosférica ($P$)** | Monitoreada vía sensor barométrico BMP180 | $0.21\ \%$ | **$0.10$** |
+### 3.1 Ponderación de variables meteorológicas en el firmware ($F_{\text{clima}}$)
+
+El análisis de sensibilidad por perturbación intercuartílica ($IQR = Q_{75} - Q_{25}$) sobre los 806 días determinó el impacto marginal de cada variable en la evapotranspiración $ET_0$:
+
+| Variable en Firmware | Parámetro Físico | Rango Típico en Chía ($Q_{25} - Q_{75}$) | Impacto Medio $\Delta ET_0$ | Peso Derivado ($w_i$) |
+| :--- | :--- | :--- | :---: | :---: |
+| `factorLuz` (`LDR`) | Radiación solar neta ($R_n$) | ADC 3500 a 600 ($3.52\text{ MJ/m}^2\text{/d}$) | $0.41098\text{ mm/día}$ | **$74.74\ \%$ ($0.7474$)** |
+| `factorTemperatura` (`DHT11`) | Temperatura ambiente del aire ($T$) | $12.38\ ^\circ\text{C} - 13.43\ ^\circ\text{C}$ | $0.08131\text{ mm/día}$ | **$14.79\ \%$ ($0.1479$)** |
+| `factorAireSeco` (`DHT11`) | Humedad relativa invertida ($HR$) | $83.89\ \% - 87.34\ \%$ | $0.05644\text{ mm/día}$ | **$10.26\ \%$ ($0.1026$)** |
+| `factorPresionBaja` (`BMP180`) | Presión barométrica local ($P$) | $758.8\text{ hPa} - 759.8\text{ hPa}$ | $0.00116\text{ mm/día}$ | **$0.21\ \%$ ($0.0021$)** |
+
+### 3.2 Formulación y cálculo cuantitativo de $\alpha$
+
+El parámetro $\alpha$ cuantifica el forzamiento relativo entre la evapotranspiración típica y extrema:
+
+$$
+\alpha = \phi \cdot \frac{ET_{0,\text{extremo}} - ET_{0,\text{típico}}}{ET_{0,\text{típico}}}
+$$
+
+- **Mediana histórica de $ET_0$ ($ET_{0,\text{típico}}$):** $2.711\text{ mm/día}$.
+- **Percentil 90 ($P_{90}$) de $ET_0$ ($ET_{0,\text{extremo}}$):** $3.161\text{ mm/día}$.
+- **Incremento relativo agroclimático:** $+16.61\ \%$ ($\frac{3.161 - 2.711}{2.711} = 0.1661$).
+
+**Sensibilidad de $\alpha$ frente a la fracción de pérdida evaporativa ($\phi$):**
+
+| $\phi$ Supuesto | $\alpha$ Estimado | Justificación Operativa |
+| :---: | :---: | :--- |
+| $0.6$ | $0.100$ | Régimen con alta tasa de extracción o flujo continuo de reposición. |
+| $0.8$ | $0.133$ | Régimen balanceado de almacenamiento pasivo comunitario. |
+| $1.0$ | $0.166$ | Régimen puramente estanco (agotamiento gobernado por evaporación directa). |
+
+Con una fracción supuesta de $\phi = 0.8$, se obtiene $\alpha \approx 0.133$.
+
+### 3.3 Criterio de diseño de ingeniería para el firmware ($\alpha = 0.25$)
+
+El valor $\alpha = 0.25$ ($25\ \%$) implementado en el microcontrolador ESP32 supera el intervalo del pasto de referencia ($0.100 - 0.166$) y responde a un **criterio de diseño preventivo y conservativo de ingeniería**:
+1. **Diferencial de cobertura:** El modelo FAO-56 asume un cultivo vegetal continuo con resistencia estomática activa. Los tanques plásticos someros y reservorios agrícolas carecen de regulación fisiológica y absorben radiación en sus paredes, elevando la evaporación a régimen de agua libre.
+2. **Protección preventiva:** En consonancia con las directrices de la OMS para Planes de Seguridad del Agua (PSA) y la norma IEC/ISO 31010, un sistema de alerta temprana debe evitar falsos negativos en temporadas de sequía extrema. El valor $\alpha = 0.25$ garantiza la anticipación de la Alarma Tipo 2 (preventiva al $70\ \%$).
+
+### 3.4 Inventario de artefactos y reproducibilidad
+
+| Archivo / Artefacto | Descripción del Contenido | Enlace / Fuente |
+| :--- | :--- | :--- |
+| `calcular_alpha.py` | Script en Python para deducción de $ET_0$ FAO-56 y cálculo de $\alpha$ | Código fuente documentado en repositorio |
+| `et0_chia_agosto_reconstruido.csv` | Reconstrucción de la serie diaria histórica de $ET_0$ en Chía (806 días) | Registros diarios agosto 2000–2025 |
+| `nasa_power_chia_2000_2025.json` | Dataset meteorológico crudo de la estación Chía ($4.86^\circ\text{ N}, -74.06^\circ\text{ W}$) | [NASA POWER API Temporal Diaria](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) |
+| FAO-56 ETo Calculator | Herramienta de referencia para cálculo estandarizado de evapotranspiración | [FAO Land & Water Software](https://www.fao.org/land-water/resources/tools/software/eto-calculator/en) |
 
 ---
 

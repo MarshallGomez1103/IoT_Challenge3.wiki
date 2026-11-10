@@ -200,6 +200,8 @@ Donde $\alpha = 0.25$ representa una ganancia máxima de amplificación ambienta
 - **Clima abrasador de sequía ($F_{\text{clima}} = 1.0$):** el multiplicador asciende a $1.25$. El riesgo se castiga un $25\ \%$ adicional debido a la acelerada tasa de evaporación.
 - **Tanque lleno ($S_{\text{nivel}} = 0.0$):** $0.0 \times 1.25 = 0.0$. **Ausencia absoluta de falsas alarmas.**
 
+La deducción cuantitativa del parámetro $\alpha$, la sensibilidad física según la fracción evaporativa y la justificación de ingeniería de este umbral conservativo se detallan en la [Sección 6.4](#64-deduccion-y-calculo-del-parametro-de-amplificacion-climatica-alpha).
+
 ---
 
 ### 6.3 Derivación de los pesos del bloque ambiental (NASA POWER + FAO-56 Penman-Monteith)
@@ -263,7 +265,52 @@ $$
 
 ---
 
-### 6.4 Matriz de validación operativa (5 casos de estudio)
+### 6.4 Deducción y cálculo del parámetro de amplificación climática ($\alpha$)
+
+El parámetro de ganancia ambiental $\alpha$ modela la sensibilidad del riesgo frente a condiciones meteorológicas que aceleran el agotamiento hídrico. Su formulación matemática y su calibración en el sistema se derivan del análisis agroclimático de series históricas y criterios preventivos de ingeniería:
+
+#### 1. Formulación analítica
+A partir de la evapotranspiración de referencia ($ET_0$) obtenida bajo el estándar internacional [FAO-56 Penman-Monteith](https://www.fao.org/land-water/resources/tools/software/eto-calculator/en), el incremento relativo del forzamiento atmosférico entre un régimen climático típico y un régimen de estrés severo se define como:
+
+$$
+\alpha = \phi \cdot \frac{ET_{0,\text{extremo}} - ET_{0,\text{típico}}}{ET_{0,\text{típico}}}
+$$
+
+Donde:
+- $ET_{0,\text{típico}}$ representa la mediana de evapotranspiración diaria en el periodo de observación.
+- $ET_{0,\text{extremo}}$ corresponde al percentil 90 ($P_{90}$) de evapotranspiración diaria bajo condiciones de forzamiento radiativo y térmico elevado.
+- $\phi$ es la fracción de acoplamiento físico o proporción de la tasa de pérdida del reservorio atribuible a evaporación superficial directa en comparación con otros consumos o pérdidas hidráulicas.
+
+#### 2. Reconstrucción con serie histórica de NASA POWER (Chía, 2000–2025)
+Se procesó una serie de **806 días** correspondientes al mes de agosto entre los años 2000 y 2025 para el municipio de Chía, Cundinamarca (coordenadas $4.86^\circ\text{ N}$, $-74.06^\circ\text{ W}$, elevación base de $2\,476\text{ m s. n. m.}$), a partir de registros meteorológicos diarios de la [API de NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/):
+
+- **Mediana histórica de $ET_0$ ($ET_{0,\text{típico}}$):** $2.711\text{ mm/día}$.
+- **Percentil 90 de $ET_0$ ($ET_{0,\text{extremo}}$):** $3.161\text{ mm/día}$.
+- **Incremento relativo de evapotranspiración:** $+16.61\ \%$ ($\frac{3.161 - 2.711}{2.711} \approx 0.1661$).
+- **Parámetros de contorno empleados:** Elevación de $2\,476\text{ m s. n. m.}$, presión de vapor real deducida mediante humedad relativa media diaria y límites físicos de transmitancia atmosférica relativa $R_s / R_{so} \in [0.3, 1.0]$.
+
+#### 3. Análisis de sensibilidad según la fracción evaporativa ($\phi$)
+Dado que la fracción $\phi$ varía según el régimen operativo y el patrón de consumo del reservorio, se evaluó la respuesta de $\alpha$ en tres escenarios de acoplamiento:
+
+| Fracción supuesta ($\phi$) | Parámetro $\alpha$ estimado | Régimen hidrodinámico asociado |
+| :---: | :---: | :--- |
+| $0.6$ | $0.100$ ($10.0\ \%$) | Régimen con alta tasa de extracción o recambio dinámico continuo. |
+| $0.8$ | $0.133$ ($13.3\ \%$) | Régimen balanceado de almacenamiento pasivo sin consumo intensivo continuo. |
+| $1.0$ | $0.166$ ($16.6\ \%$) | Régimen estanco; el agotamiento hídrico depende exclusivamente de evaporación superficial. |
+
+Con una suposición representativa de $\phi = 0.8$, el valor empírico derivado es $\alpha \approx 0.133$.
+
+#### 4. Justificación de ingeniería para el valor de diseño ($\alpha = 0.25$)
+El modelo FAO-56 Penman-Monteith calcula la evapotranspiración sobre una superficie vegetal viva de pasto de referencia (12 cm de altura, activamente regado y con resistencia de cubierta vegetal fija de $70\text{ s/m}$). En reservorios reales de almacenamiento agrícola en Sabana Centro (tanques cilíndricos de polietileno o reservorios abiertos de geomembrana expuestos a radiación directa), existen diferencias termodinámicas fundamentales:
+1. **Convección térmica perimetral:** Las paredes plásticas oscuras absorben radiación solar y transmiten calor directamente a la columna de agua, elevando su temperatura por encima de la del pasto sombreado.
+2. **Superficie libre de evaporación:** El agua libre no posee resistencia estomática; cualquier gradiente higrométrico y de viento incrementa la tasa de escape de vapor a régimen potencial.
+3. **Criterio de diseño preventivo y factor de seguridad:** En sistemas de alerta temprana para protección comunitaria frente a sequías (OMS PSA e IEC/ISO 31010), subestimar la evaporación retrasaría el disparo de la alarma preventiva (Tipo 2 al $70\ \%$). Establecer $\alpha = 0.25$ ($25\ \%$) en el firmware no constituye un dato medido de pasto de referencia, sino un **criterio de diseño de ingeniería conservativo** que asegura la anticipación oportuna de la alerta ante olas de calor y días despejados en Sabana Centro.
+
+Los archivos técnicos de soporte (`calcular_alpha.py`, `et0_chia_agosto_reconstruido.csv` y `nasa_power_chia_2000_2025.json`) se encuentran inventariados en [12 · Anexos y Referencias](12-anexos).
+
+---
+
+### 6.5 Matriz de validación operativa (5 casos de estudio)
 
 Para comprobar la robustez del modelo multiplicativo frente a la histéresis y los umbrales de decisión, se presentan cinco escenarios operativos en Sabana Centro:
 

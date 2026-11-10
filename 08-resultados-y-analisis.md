@@ -37,7 +37,7 @@ La respuesta del nodo demostró concordancia estricta con el modelo de riesgo [I
 * **Comportamiento en régimen crítico ($d = 13.9\ \text{cm}$):** Al descender la columna de agua hasta 13.9 cm, la severidad base se sitúa en $S_{\text{nivel}} = \frac{13.9 - 5.0}{10.0} = 0.89$ ($89.0\ \%$). Al cruzar el umbral crítico del $85\ \%$, el nodo conmuta a `ESTADO_ROJO`, activando el LED rojo fijo y el patrón acústico de emergencia en el buzzer (pulsos de 140 ms).
 
 ### 2.3 Articulación entre la sensibilidad climática FAO-56 y el control de borde
-El análisis de sensibilidad sobre 26 años de registros climáticos de **NASA POWER para Chía (2000–2025)** demostró que la radiación solar incidente gobierna el $74.74\ \%$ de la tasa de evapotranspiración $ET_0$, mientras que la temperatura del aire aporta el $14.79\ \%$ y el déficit higrométrico el $10.26\ \%$. Al trasladar estas sensibilidades al índice agravante $F_{\text{clima}}$, el firmware amplifica la severidad base hasta en un $25\ \%$ ante condiciones de alta demanda evaporativa, permitiendo que el sistema anticipe alertas preventivas (Alarma Tipo 2 a $\ge 70\ \%$) antes de que el nivel de agua cruce la cota física de peligro.
+El análisis de sensibilidad sobre 26 años de registros climáticos de **NASA POWER para Chía (2000–2025)** demostró que la radiación solar incidente gobierna el $74.74\ \%$ de la tasa de evapotranspiración $ET_0$, mientras que la temperatura del aire aporta el $14.79\ \%$ y el déficit higrométrico el $10.26\ \%$. Asimismo, la cuantificación del parámetro de amplificación climática determinó un incremento agroclimático del $+16.61\ \%$ entre el régimen típico ($2.711\text{ mm/día}$) y el percentil 90 ($3.161\text{ mm/día}$), derivando $\alpha \approx 0.133$ para una fracción evaporativa $\phi = 0.8$. Al trasladar estas sensibilidades al índice agravante $F_{\text{clima}}$ y adoptar $\alpha = 0.25$ como criterio conservativo de diseño de ingeniería ([03 · Solución y Arquitectura](03-solucion-y-arquitectura)), el firmware amplifica la severidad base hasta en un $25\ \%$ ante condiciones de alta demanda evaporativa, permitiendo que el sistema anticipe alertas preventivas (Alarma Tipo 2 a $\ge 70\ \%$) antes de que el nivel de agua cruce la cota física de peligro.
 
 ---
 
@@ -86,7 +86,7 @@ Para garantizar la reproducibilidad y trazabilidad técnica de los ensayos exper
 | :--- | :--- | :--- |
 | **Base de datos de prueba (`.db`)** | Registro de series temporales de 24 h con cortes deliberados de red. | Repositorio `/gateway/data/` |
 | **Logs de ejecución del gateway** | Trazas de `systemd` (`journalctl -u wms-bridge`) registrando sincronizaciones. | [12 · Anexos](12-anexos) |
-| **Cuaderno de análisis agroclimático** | Script de sensibilidad FAO-56 Penman-Monteith con NASA POWER Chía. | [12 · Anexos](12-anexos) |
+| **Cuaderno y scripts agroclimáticos** | Deducción de $ET_0$ FAO-56, cálculo de $\alpha$ y serie histórica (`calcular_alpha.py`, `et0_chia_agosto_reconstruido.csv`, `nasa_power_chia_2000_2025.json`). | [12 · Anexos](12-anexos) |
 | **Esquema de telemetría y payloads** | Muestras crudas JSON recibidas por el broker Mosquitto. | [05 · Software y Red](05-software-y-red) |
 
 ---
