@@ -50,7 +50,7 @@ El detalle del contexto, la pregunta guía y los requisitos se desarrollan en **
 | Tablero global en la nube | Ubidots vía MQTT/TLS, históricos y ACK remoto | [05 · Software y Red](05-software-y-red) |
 | Gateway con base de datos local | Raspberry Pi 5 + Mosquitto + SQLite (`synced = 0/1`) | [05 · Software y Red](05-software-y-red) |
 | Módulo de Inteligencia Artificial | Gemini API con salida JSON estricta y *fallback* determinista | [06 · Módulo de IA](06-modulo-ia) |
-| Documentación, video y declaración de IA | Wiki de 11 módulos + video ≤ 5 min + auditoría ética | [08](08-resultados-y-analisis) · [10](10-declaracion-ia) |
+| Documentación, video y declaración de IA | Wiki de 12 módulos + video ≤ 5 min + auditoría ética | [08](08-resultados-y-analisis) · [11](11-declaracion-ia) |
 
 ---
 
@@ -69,10 +69,10 @@ La wiki sigue el orden de los entregables del enunciado: **(1)** resumen y motiv
 | **06** | **[Módulo de IA](06-modulo-ia)** | §2 Módulo de IA | Pipeline, prompts, código y validación de salidas. |
 | **07** | **[Pruebas y Validación](07-pruebas-y-validacion)** | §3 Config. experimental · §4 Autoevaluación | Banco de pruebas, matriz QA y criterios de aceptación. |
 | **08** | **[Resultados y Análisis](08-resultados-y-analisis)** | §3 Resultados · §7 Video | Telemetría, KPIs, discusión y guion del video. |
-| **09** | **[Conclusiones y Retos](09-conclusiones)** | §5 Conclusiones y trabajo futuro | Cierre técnico, retos, lecciones y escalabilidad. |
-| **10** | **[Declaración de IA](10-declaracion-ia)** | §2 Declaración obligatoria | Herramientas, prompts y validación humana. |
-| **11** | **[Anexos y Referencias](11-anexos)** | §5 Referencias · §6 Anexos | Código, esquemáticos, datasheets, bibliografía IEEE y glosario. |
-| **12** | **[Modelo de Negocio](12-modelo-de-negocio)** | §5 Escalabilidad y negocio | Modelo B2G, CAPEX/OPEX, Business Model Canvas y proyección Sabana Centro. |
+| **09** | **[Modelo de Negocio](09-modelo-de-negocio)** | §5 Escalabilidad y negocio | Modelo B2G, CAPEX/OPEX, Business Model Canvas y proyección Sabana Centro. |
+| **10** | **[Conclusiones y Retos](10-conclusiones)** | §5 Conclusiones y trabajo futuro | Cierre técnico, retos, lecciones y hoja de ruta. |
+| **11** | **[Declaración de IA](11-declaracion-ia)** | §2 Declaración obligatoria | Herramientas, prompts, auditoría ética y validación humana. |
+| **12** | **[Anexos y Referencias](12-anexos)** | §5 Referencias · §6 Anexos | Código, esquemáticos, datasheets, bibliografía IEEE y glosario. |
 
 ---
 

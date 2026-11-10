@@ -1,6 +1,6 @@
 # 05 · Software y Red (MQTT)
 
-![Módulo 05/11](https://img.shields.io/badge/Módulo%20Wiki-05%2F11-0ea5e9?style=for-the-badge)
+![Módulo 05/12](https://img.shields.io/badge/Módulo%20Wiki-05%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Software y Red](https://img.shields.io/badge/Dominio-Software%20y%20Red-6366f1?style=for-the-badge)
 
 **Propósito:** documentar la arquitectura de software del nodo de borde y del gateway: planificador cooperativo no bloqueante del ESP32, máquina de estados finitos, contrato y diccionario jerárquico MQTT, persistencia relacional SQLite y lazo de control bidireccional con Ubidots.

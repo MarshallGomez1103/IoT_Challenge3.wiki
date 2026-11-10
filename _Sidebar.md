@@ -14,10 +14,10 @@
 - [06 · Módulo de IA](06-modulo-ia)
 - [07 · Pruebas y Validación](07-pruebas-y-validacion)
 - [08 · Resultados y Análisis](08-resultados-y-analisis)
-- [09 · Conclusiones y Retos](09-conclusiones)
-- [10 · Declaración de IA](10-declaracion-ia)
-- [11 · Anexos y Referencias](11-anexos)
-- [12 · Modelo de Negocio](12-modelo-de-negocio)
+- [09 · Modelo de Negocio](09-modelo-de-negocio)
+- [10 · Conclusiones y Retos](10-conclusiones)
+- [11 · Declaración de IA](11-declaracion-ia)
+- [12 · Anexos y Referencias](12-anexos)
 
 ---
 

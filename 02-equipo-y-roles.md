@@ -1,6 +1,6 @@
 # 02 · Equipo y Roles
 
-![Módulo 02/11](https://img.shields.io/badge/Módulo%20Wiki-02%2F11-0ea5e9?style=for-the-badge)
+![Módulo 02/12](https://img.shields.io/badge/Módulo%20Wiki-02%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Equipo y Contribuciones](https://img.shields.io/badge/Dominio-Equipo%20y%20Contribuciones-6366f1?style=for-the-badge)
 
 **Propósito:** documentar de forma clara el rol, las actividades y las contribuciones de cada integrante, tal como exige el enunciado, y demostrar que la arquitectura de cuatro capas tiene un propietario técnico y soporte cruzado.
@@ -44,9 +44,10 @@ Esta tabla permite verificar que **todos los integrantes aportaron** activamente
 | 06 · Módulo de IA | Elioth Gomez | Andrés Suárez | Pipeline de IA, orquestación Gemini y casos de uso |
 | 07 · Pruebas y validación | Andrés Suárez | Elioth Gomez | Matriz de pruebas QA-01 a QA-06 y banco de validación |
 | 08 · Resultados y análisis | David Sastre | Andrés Suárez | Análisis de métricas, gráficas de telemetría y consolidación |
-| 09 · Conclusiones | Andrés Suárez | David Sastre | Síntesis técnica, lecciones aprendidas y trabajo futuro |
-| 10 · Declaración de IA | Andrés Suárez | Elioth Gomez | Auditoría de herramientas de IA, prompts y ética de ingeniería |
-| 11 · Anexos y referencias | Andrés Suárez | David Sastre | Integración del gemelo digital 3D, repositorios y bibliografía IEEE |
+| 09 · Modelo de negocio | Andrés Suárez | David Sastre | Estudio de viabilidad B2G, CAPEX/OPEX, Business Model Canvas y TRL |
+| 10 · Conclusiones y retos | Andrés Suárez | David Sastre | Síntesis técnica, lecciones aprendidas y hoja de ruta futura |
+| 11 · Declaración de IA | Andrés Suárez | Elioth Gomez | Auditoría de herramientas de IA, prompts y ética de ingeniería |
+| 12 · Anexos y referencias | Andrés Suárez | David Sastre | Integración del gemelo digital 3D, repositorios y bibliografía IEEE |
 
 ---
 

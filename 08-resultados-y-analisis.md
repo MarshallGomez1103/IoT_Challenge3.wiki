@@ -1,6 +1,6 @@
 # 08 · Resultados y Análisis
 
-![Módulo 08/11](https://img.shields.io/badge/Módulo%20Wiki-08%2F11-0ea5e9?style=for-the-badge)
+![Módulo 08/12](https://img.shields.io/badge/Módulo%20Wiki-08%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Resultados & Evidencia](https://img.shields.io/badge/Dominio-Resultados%20%26%20Evidencia-6366f1?style=for-the-badge)
 
 **Propósito:** consolidar los resultados experimentales obtenidos, los indicadores clave de desempeño técnico (KPIs), el análisis de series de telemetría, la validación de la arquitectura distribuida y el acceso al video demostrativo del proyecto.
@@ -85,9 +85,9 @@ Para garantizar la reproducibilidad y trazabilidad técnica de los ensayos exper
 | Artefacto de Evidencia | Descripción Técnica | Ubicación de Consulta |
 | :--- | :--- | :--- |
 | **Base de datos de prueba (`.db`)** | Registro de series temporales de 24 h con cortes deliberados de red. | Repositorio `/gateway/data/` |
-| **Logs de ejecución del gateway** | Trazas de `systemd` (`journalctl -u wms-bridge`) registrando sincronizaciones. | [11 · Anexos](11-anexos) |
-| **Cuaderno de análisis agroclimático** | Script de sensibilidad FAO-56 Penman-Monteith con NASA POWER Chía. | [11 · Anexos](11-anexos) |
+| **Logs de ejecución del gateway** | Trazas de `systemd` (`journalctl -u wms-bridge`) registrando sincronizaciones. | [12 · Anexos](12-anexos) |
+| **Cuaderno de análisis agroclimático** | Script de sensibilidad FAO-56 Penman-Monteith con NASA POWER Chía. | [12 · Anexos](12-anexos) |
 | **Esquema de telemetría y payloads** | Muestras crudas JSON recibidas por el broker Mosquitto. | [05 · Software y Red](05-software-y-red) |
 
 ---
-**Navegación:** [← 07 · Pruebas y Validación](07-pruebas-y-validacion) · [Inicio](Home) · [09 · Conclusiones y Retos →](09-conclusiones)
+**Navegación:** [← 07 · Pruebas y Validación](07-pruebas-y-validacion) · [Inicio](Home) · [09 · Modelo de Negocio →](09-modelo-de-negocio)

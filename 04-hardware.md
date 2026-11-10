@@ -1,6 +1,6 @@
 # 04 · Hardware y Esquemáticos
 
-![Módulo 04/11](https://img.shields.io/badge/Módulo%20Wiki-04%2F11-0ea5e9?style=for-the-badge)
+![Módulo 04/12](https://img.shields.io/badge/Módulo%20Wiki-04%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Hardware](https://img.shields.io/badge/Dominio-Hardware%20y%20Esquem%C3%A1ticos-6366f1?style=for-the-badge)
 
 **Propósito:** documentar el diseño físico del nodo de borde y del gateway: lista de materiales, ruteo de pines, esquemático, protección eléctrica, calibración y consumo, con evidencia del montaje.

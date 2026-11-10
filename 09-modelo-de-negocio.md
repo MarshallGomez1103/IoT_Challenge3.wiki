@@ -1,6 +1,6 @@
-# 12 · Modelo de Negocio y Escalabilidad
+# 09 · Modelo de Negocio y Escalabilidad
 
-![Módulo 12/12](https://img.shields.io/badge/Módulo%20Wiki-12%2F12-0ea5e9?style=for-the-badge)
+![Módulo 09/12](https://img.shields.io/badge/Módulo%20Wiki-09%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Negocio y Sostenibilidad](https://img.shields.io/badge/Dominio-Negocio%20y%20Sostenibilidad-6366f1?style=for-the-badge)
 
 **Propósito:** formalizar la viabilidad económica, el modelo de negocio Business-to-Government (B2G), la estructura detallada de costos (CAPEX y OPEX), los esquemas de monetización y la proyección de escalabilidad industrial de WMS para la gestión sostenible del recurso hídrico en Sabana Centro.
@@ -64,7 +64,7 @@ Para desplegar WMS en condiciones reales de intemperie y garantizar años de vid
 | **Conectividad de Red** | Wi-Fi 802.11 b/g/n (Gateway local) | **LoRaWAN (915 MHz)** o **NB-IoT / LTE-M** | Cobertura de 5–15 km en topografía montañosa sin depender de WLAN. |
 | **Fuente Energética** | Adaptador AC 5 V DC de red | **Panel Solar 10 W + Batería LiFePO4 (BMS)** | Autonomía 24/7 en reservorios rurales sin acceso a la red eléctrica. |
 | **Envolvente** | Impresión 3D abierta | **Gabinete ABS ignífugo con sello IP67** | Protección total contra ingreso de polvo, chorros de agua y rayos UV. |
-| **Costo Industrial Estimado** | ~$37 USD (Nodo base) | **~$125 – $145 USD (Nodo IP67 autónomo)** | Costo competitivo frente a soluciones importadas de miles de dólares. |
+| **Costo Industrial Estimado** | ~37 USD (Nodo base) | **~125 – 145 USD (Nodo IP67 autónomo)** | Costo competitivo frente a soluciones importadas de miles de dólares. |
 
 ---
 
@@ -141,4 +141,4 @@ flowchart LR
 ```
 
 ---
-**Navegación:** [← 11 · Anexos y Referencias](11-anexos) · [Inicio](Home)
+**Navegación:** [← 08 · Resultados y Análisis](08-resultados-y-analisis) · [Inicio](Home) · [10 · Conclusiones y Retos →](10-conclusiones)

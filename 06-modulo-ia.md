@@ -1,6 +1,6 @@
 # 06 · Módulo de IA
 
-![Módulo 06/11](https://img.shields.io/badge/Módulo%20Wiki-06%2F11-0ea5e9?style=for-the-badge)
+![Módulo 06/12](https://img.shields.io/badge/Módulo%20Wiki-06%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: AI & Data Analytics](https://img.shields.io/badge/Dominio-AI%20%26%20Data%20Analytics-6366f1?style=for-the-badge)
 
 **Propósito:** documentar el módulo analítico de Inteligencia Artificial desplegado en el gateway: pipeline de ingesta histórica, ingeniería de prompts con salida determinista en JSON estricto, modelo de inferencia en Google Gemini API, detección de anomalías hidrometeorológicas y mecanismo de *fallback* perimetral.
@@ -296,7 +296,7 @@ if __name__ == "__main__":
 * **Apoyo a la decisión, no automatismo ciego:** El módulo de IA genera **recomendaciones no vinculantes** para la administración municipal; no tiene potestad para ordenar cierres de compuertas ni apertura de válvulas sin validación humana.
 * **Privacidad de datos:** Los datos enviados a la API de Google Gemini corresponden exclusivamente a telemetría ambiental y física (temperatura, presión, distancia, luz); **ningún dato sensible o personal** es transmitido.
 * **Prioridad física del microcontrolador:** Las alarmas *in situ* gobernadas por el firmware del ESP32 operan con independencia total de la IA. Si la API o el gateway se desconectan, la protección del reservorio se mantiene inalterada.
-* **Declaración de uso de herramientas:** La auditoría sobre la asistencia de IA durante el diseño y programación del proyecto se detalla en [10 · Declaración de IA](10-declaracion-ia).
+* **Declaración de uso de herramientas:** La auditoría sobre la asistencia de IA durante el diseño y programación del proyecto se detalla en [11 · Declaración de IA](11-declaracion-ia).
 
 ---
 **Navegación:** [← 05 · Software y Red](05-software-y-red) · [Inicio](Home) · [07 · Pruebas y Validación →](07-pruebas-y-validacion)

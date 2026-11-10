@@ -1,6 +1,6 @@
 # 07 · Pruebas y Validación
 
-![Módulo 07/11](https://img.shields.io/badge/Módulo%20Wiki-07%2F11-0ea5e9?style=for-the-badge)
+![Módulo 07/12](https://img.shields.io/badge/Módulo%20Wiki-07%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: QA & Validación](https://img.shields.io/badge/Dominio-QA%20%26%20Validación-6366f1?style=for-the-badge)
 
 **Propósito:** documentar la configuración experimental, la matriz de casos de prueba (QA-01 a QA-07), los criterios de aceptación cuantitativos y la autoevaluación formal del protocolo de validación, certificando el cumplimiento riguroso de todos los requisitos del sistema.

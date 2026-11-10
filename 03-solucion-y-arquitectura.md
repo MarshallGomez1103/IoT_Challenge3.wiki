@@ -1,6 +1,6 @@
 # 03 · Solución y Arquitectura
 
-![Módulo 03/11](https://img.shields.io/badge/Módulo%20Wiki-03%2F11-0ea5e9?style=for-the-badge)
+![Módulo 03/12](https://img.shields.io/badge/Módulo%20Wiki-03%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Arquitectura y Diseño](https://img.shields.io/badge/Dominio-Arquitectura%20y%20Dise%C3%B1o-6366f1?style=for-the-badge)
 
 **Propósito:** presentar la solución completa —arquitectura de cuatro capas, diagramas de bloques de hardware y software, criterios de diseño, estándares de ingeniería y modelo de negocio— antes de entrar al detalle de cada módulo.
@@ -334,7 +334,7 @@ WMS se concibe bajo un modelo **Business-to-Government (B2G)**, dirigido a alcal
 
 **Sostenibilidad:** venta/arriendo del nodo, soporte y calibración, y panel de analítica para la autoridad. El modelo debe validarse con costos reales.
 
-Para el desglose económico exhaustivo, la estructura de costos (CAPEX/OPEX), el esquema de monetización B2G y la proyección financiera, consultar [12 · Modelo de Negocio](12-modelo-de-negocio).
+Para el desglose económico exhaustivo, la estructura de costos (CAPEX/OPEX), el esquema de monetización B2G y la proyección financiera, consultar [09 · Modelo de Negocio](09-modelo-de-negocio).
 
 ---
 

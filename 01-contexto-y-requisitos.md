@@ -1,6 +1,6 @@
 # 01 · Contexto y Requisitos
 
-![Módulo 01/11](https://img.shields.io/badge/Módulo%20Wiki-01%2F11-0ea5e9?style=for-the-badge)
+![Módulo 01/12](https://img.shields.io/badge/Módulo%20Wiki-01%2F12-0ea5e9?style=for-the-badge)
 ![Dominio: Contexto y Requisitos](https://img.shields.io/badge/Dominio-Contexto%20y%20Requisitos-6366f1?style=for-the-badge)
 
 **Propósito:** justificar el problema, formalizar la pregunta guía y convertirla en requisitos verificables y restricciones de diseño que gobiernan todo el proyecto.
