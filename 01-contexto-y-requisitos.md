@@ -65,7 +65,7 @@ Un descenso del nivel puede deberse a consumo programado o a una anomalía hidro
 | ID | Nombre | Descripción técnica verificable |
 | :--- | :--- | :--- |
 | **RF-01** | Adquisición por ISR | Lectura concurrente de `HC-SR04` (ISR de flanco `CHANGE` + `micros()`), clima y radiación. Criterio: CPU no bloqueada. |
-| **RF-02** | Fusión sensorial y ETP | Estimación de evaporación potencial (Rohwer/Dalton) e índice de riesgo (80 % nivel + 20 % ambiente). |
+| **RF-02** | Fusión sensorial y ETP | Estimación de evaporación potencial e índice ponderado de riesgo integrando nivel y variables ambientales. |
 | **RF-03** | Alarma física *in situ* | Activación de `LCD`, `LED RGB` y `buzzer` ante umbrales críticos, independiente de la WAN. |
 | **RF-04** | Servidor web embebido | Tablero HTTP servido por el ESP32 en modo STA (con respaldo AP) con autenticación. |
 | **RF-05** | Ingesta MQTT local | Publicación de telemetría hacia el broker Mosquitto del gateway. |
@@ -124,22 +124,9 @@ Cualquier llamada bloqueante como `pulseIn()`, `delay()` o una lectura sincróni
 1. **Captura por interrupción de hardware (`ISR` en `IRAM`):** interrupción por flanco `CHANGE` sobre el pin `ECHO`. Declarada con `IRAM_ATTR` para ejecutar desde RAM interna y evitar el *Guru Meditation Error* durante el uso de Wi-Fi/Flash. Usa variables `volatile` y `micros()`, delegando el cálculo y el timeout de eco perdido (35 ms) al hilo principal.
 2. **Planificador cooperativo por `millis()`:** ventanas temporales para clima (1 000–2 000 ms), refresco de UI (250 ms, con *debounce*), red (`server.handleClient()` continuo) y MQTT (`mqttClient.loop()` no bloqueante).
 
-### Cálculo de los pesos del índice ambiental
+### Ponderación y fusión multisensorial
 
-Los pesos internos del bloque ambiental no son arbitrarios. Se derivaron de un análisis de sensibilidad local sobre 26 años de datos diarios de **NASA POWER** para **Chía, Cundinamarca** (agosto, 2000–2025), usando la evapotranspiración de referencia **FAO-56 Penman-Monteith**:
-
-1. Se calculó el rango intercuartílico ($IQR = Q_{75} - Q_{25}$) de temperatura, humedad relativa, presión y radiación solar para la zona.
-2. Se perturbó cada variable en $\pm IQR$ y se midió el cambio medio en $ET_0$.
-3. Se normalizaron las sensibilidades para que sumaran 100 %.
-
-| Variable | Peso interno |
-| :--- | :---: |
-| Radiación solar (proxy LDR) | 74.74 % |
-| Temperatura | 14.79 % |
-| Aire seco (humedad relativa invertida) | 10.26 % |
-| Presión baja | 0.21 % |
-
-La regla operativa del firmware combina este bloque ambiental con el nivel del tanque en una proporción **80/20**: 80 % nivel y 20 % ambiente. El detalle de la implementación se desarrolla en [03 · Solución y Arquitectura](03-solucion-y-arquitectura).
+Para discriminar anomalías reales de descensos programados y mitigar falsas alarmas, el sistema combina la medición directa de nivel con las variables meteorológicas del entorno. El modelo matemático de fusión, el análisis de sensibilidad y la derivación de las ponderaciones se detallan en [03 · Solución y Arquitectura](03-solucion-y-arquitectura).
 
 ---
 **Navegación:** [← Inicio](Home) · [02 · Equipo y Roles →](02-equipo-y-roles)
